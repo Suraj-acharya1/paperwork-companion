@@ -50,15 +50,23 @@ body {
 }
 
 header {
-  padding: 22px 20px 14px;
+  padding: 16px 20px 14px;
   text-align: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(9, 11, 16, 0.75);
+  background: rgba(9, 11, 16, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
 }
 
 h1 {
@@ -73,10 +81,69 @@ h1 {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
+/* 3D Dark-Glass Voice Persona Selector */
+.persona-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.persona-icon {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.persona-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(14, 16, 21, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.persona-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.persona-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.persona-btn.active {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.32) 0%, rgba(30, 36, 56, 0.65) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.55);
+  border-top: 1px solid rgba(165, 180, 252, 0.75);
+  color: #FFFFFF;
+  box-shadow: 
+    0 2px 8px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
 .sub {
   color: var(--text-muted);
   font-size: 0.85rem;
-  margin: 5px 0 0;
+  margin: 8px 0 0;
 }
 
 main {
@@ -92,7 +159,7 @@ main {
 /* 3D Glass Language Picker */
 #pick {
   margin: auto 0;
-  padding: 32px 8px;
+  padding: 24px 8px 32px;
   text-align: center;
 }
 
@@ -155,103 +222,117 @@ main {
   color: var(--text-dim);
 }
 
+.pick-persona-section {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pick-persona-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
 /* 3D Chat Container & Bubbles */
 .chat {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin: 10px 0;
+  padding: 8px 0;
 }
 
 .msg {
+  max-width: 86%;
   padding: 16px 20px;
-  border-radius: 22px;
-  max-width: 88%;
-  font-size: 0.98rem;
-  line-height: 1.55;
+  border-radius: 20px;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-wrap: break-word;
-  animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  font-size: 0.98rem;
+  letter-spacing: -0.005em;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  transition: all 0.2s ease;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.bot {
+/* Assistant Bubble: Cool Slate-Glass Card */
+.msg.bot {
   align-self: flex-start;
   background: var(--bot-bubble);
   border: 1px solid var(--bot-border);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-main);
-  border-bottom-left-radius: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom-left-radius: 6px;
   box-shadow: 
-    0 12px 28px rgba(0, 0, 0, 0.45),
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    0 3px 8px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
 }
 
-.me {
+/* User Bubble: Deep Indigo Glass Card with Indigo Accent */
+.msg.me {
   align-self: flex-end;
   background: var(--user-bubble);
   border: 1px solid var(--user-border);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
-  border-bottom-right-radius: 4px;
+  border-top: 1px solid rgba(165, 180, 252, 0.5);
+  border-bottom-right-radius: 6px;
   box-shadow: 
-    0 12px 30px rgba(0, 0, 0, 0.55),
-    0 0 20px rgba(99, 102, 241, 0.2),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(99, 102, 241, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
 }
 
+/* Status & Warning Alerts */
 .warn {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.28);
-  color: var(--warn);
-  padding: 12px 16px;
+  margin: 14px 0 6px;
+  padding: 12px 18px;
   border-radius: 14px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #FBBF24;
   font-size: 0.88rem;
-  text-align: center;
-  margin: 10px 0;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-/* Secondary 3D Controls */
+/* Secondary Actions Bar */
 .action-bar {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 16px;
   flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 6px 0;
 }
 
 .btn-secondary {
-  background: rgba(22, 27, 40, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(19, 23, 34, 0.7);
+  border: 1px solid var(--card-border);
+  border-top: 1px solid var(--card-specular);
   color: var(--text-muted);
-  font-size: 0.84rem;
-  padding: 10px 18px;
+  padding: 9px 18px;
   border-radius: 999px;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 500;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-secondary:hover {
-  background: rgba(30, 38, 58, 0.85);
+  background: rgba(30, 36, 56, 0.8);
+  border-color: rgba(99, 102, 241, 0.35);
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.2);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .btn-secondary:active {
@@ -259,124 +340,123 @@ main {
 }
 
 .btn-highlight {
-  background: rgba(99, 102, 241, 0.16);
-  border-color: rgba(99, 102, 241, 0.4);
-  color: #C7D2FE;
-  font-weight: 600;
-}
-
-.btn-highlight:hover {
-  background: rgba(99, 102, 241, 0.26);
-  border-color: var(--accent-indigo);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.25) 0%, rgba(30, 36, 56, 0.85) 100%);
+  border-color: rgba(99, 102, 241, 0.5);
   color: #FFFFFF;
-  box-shadow: 0 8px 24px var(--accent-indigo-glow);
 }
 
-/* Typed form input */
+/* Typed Input Fallback */
 .typed-form {
   display: flex;
-  gap: 8px;
-  margin: 14px 0 6px;
-  background: rgba(19, 23, 34, 0.85);
-  padding: 8px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  gap: 10px;
+  margin: 16px 0 6px;
+  padding: 4px;
 }
 
 .typed-form input {
   flex: 1;
-  background: transparent;
-  border: none;
+  padding: 14px 18px;
+  background: rgba(19, 23, 34, 0.75);
+  border: 1px solid var(--card-border);
+  border-top: 1px solid var(--card-specular);
+  border-radius: 999px;
   color: var(--text-main);
-  padding: 10px 14px;
   font-size: 0.95rem;
   outline: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.2s;
+}
+
+.typed-form input:focus {
+  border-color: var(--accent-indigo);
+  box-shadow: 0 0 16px var(--accent-indigo-glow), inset 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .typed-form button {
-  background: var(--accent-indigo);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.85) 0%, #4F46E5 100%);
   color: #FFFFFF;
-  font-weight: 600;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0 24px;
+  border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
   transition: all 0.2s;
 }
 
 .typed-form button:hover {
-  background: #4F46E5;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.55);
 }
 
-/* Service status accordion */
+/* Voice & Service Diagnostics Box */
 details {
-  margin-top: 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 18px;
-  font-size: 0.84rem;
+  margin-top: 36px;
+  background: rgba(14, 16, 21, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 12px 18px;
+  font-size: 0.85rem;
   color: var(--text-dim);
 }
 
-summary {
+details summary {
   cursor: pointer;
-  user-select: none;
+  font-weight: 600;
   color: var(--text-muted);
-  font-weight: 500;
 }
 
+details summary:hover { color: var(--text-main); }
+
 details ul {
-  padding-left: 20px;
-  margin: 12px 0;
+  list-style: none;
+  padding: 12px 0 0;
+  margin: 0;
 }
 
 details li {
-  margin: 6px 0;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* ========================================================
-   Wispr Capsule Floating Bottom Dock
-   ======================================================== */
+/* =========================================================
+   BOTTOM FLOATING DOCK & CAPSULE MICROPHONE CONTROL
+   ========================================================= */
 .bottom-dock {
   position: fixed;
-  bottom: 0;
+  bottom: 24px;
   left: 0;
   right: 0;
-  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, rgba(9, 11, 16, 0.98) 60%, rgba(9, 11, 16, 0));
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 50;
+  gap: 12px;
   pointer-events: none;
+  z-index: 50;
 }
 
 .bottom-dock > * {
   pointer-events: auto;
 }
 
-/* Live transcript toast above capsule */
+/* Live transcript bubble hovering right above the capsule */
 .live-preview {
-  max-width: 440px;
-  width: 90%;
-  margin-bottom: 10px;
-  padding: 8px 16px;
-  background: rgba(19, 23, 34, 0.94);
+  max-width: 90%;
+  width: auto;
+  min-width: 140px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(14, 16, 21, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  font-size: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
   color: var(--text-main);
+  font-size: 0.86rem;
   text-align: center;
-  backdrop-filter: blur(14px);
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -389,7 +469,6 @@ details li {
 
 /* --- Outer Capsule --- */
 .capsule-mic {
-  height: 64px;
   border-radius: 999px;
   background: var(--capsule-bg);
   border: 1px solid var(--capsule-border);
@@ -400,46 +479,65 @@ details li {
     inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
+  justify-content: center;
   user-select: none;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Idle State */
+.capsule-mic.is-idle {
+  height: 42px;
+}
+
+.capsule-mic.is-recording {
+  height: 58px;
+}
+
+/* Idle State: Compact Pill */
 .capsule-idle {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 28px 0 22px;
-  height: 100%;
+  gap: 8px;
+  padding: 8px 18px;
+  height: 42px;
   cursor: pointer;
   border-radius: 999px;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
 }
 
 .capsule-idle:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.24);
   transform: translateY(-2px);
-  box-shadow: 0 20px 48px -6px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
+}
+
+.capsule-idle:active {
+  transform: translateY(0);
 }
 
 .capsule-idle .mic-icon-circle {
-  width: 38px;
-  height: 38px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.capsule-idle .mic-icon-circle svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 .capsule-idle .idle-text {
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   letter-spacing: -0.01em;
   color: var(--text-main);
 }
@@ -450,7 +548,7 @@ details li {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   height: 100%;
   width: 290px;
 }
@@ -553,12 +651,23 @@ details li {
 <body>
 
 <header>
-  <h1><span>📝</span> Paperwork Companion</h1>
+  <div class="header-inner">
+    <h1><span>📝</span> Paperwork Companion</h1>
+    <!-- Sleek 3D dark-glass voice persona selector pill -->
+    <div class="persona-control" id="headerPersonaControl">
+      <span class="persona-icon" aria-hidden="true">🎙️</span>
+      <div class="persona-pill" id="personaPill" role="radiogroup" aria-label="Voice Persona">
+        <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true" title="J.A.R.V.I.S. (Calm British Male AI)">J.A.R.V.I.S.</button>
+        <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false" title="F.R.I.D.A.Y. (Crisp Irish/British Female AI)">F.R.I.D.A.Y.</button>
+        <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false" title="Standard Voice">Standard</button>
+      </div>
+    </div>
+  </div>
   <p class="sub" id="sub">Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.</p>
 </header>
 
 <main>
-  <!-- Step 1: Language Picker -->
+  <!-- Step 1: Language Picker & Voice Persona Selection -->
   <section id="pick">
     <p class="pick-label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
     <div class="langs">
@@ -578,6 +687,15 @@ details li {
         <span class="lang-name">English</span>
         <span class="lang-sub">English</span>
       </button>
+    </div>
+
+    <div class="pick-persona-section">
+      <span class="pick-persona-label">English Voice Persona</span>
+      <div class="persona-pill" id="pickPersonaPill" role="radiogroup" aria-label="Voice Persona">
+        <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true">J.A.R.V.I.S.</button>
+        <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false">F.R.I.D.A.Y.</button>
+        <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false">Standard</button>
+      </div>
     </div>
   </section>
 
@@ -611,10 +729,16 @@ details li {
 <div class="bottom-dock" id="dock" hidden>
   <div class="live-preview empty" id="live"></div>
 
-  <div class="capsule-mic" id="capsuleMic">
-    <!-- Idle state button -->
+  <div class="capsule-mic is-idle" id="capsuleMic">
+    <!-- Compact Idle State Pill (42px height, 16px mic SVG, 0.88rem font) -->
     <div class="capsule-idle" id="capsuleIdle" role="button" tabindex="0" aria-label="Tap to speak">
-      <div class="mic-icon-circle">🎤</div>
+      <div class="mic-icon-circle" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" x2="12" y1="19" y2="22"></line>
+        </svg>
+      </div>
       <div class="idle-text" id="idleLabel">Tap to speak</div>
     </div>
 
@@ -685,9 +809,19 @@ const L = {
 };
 
 const $ = id => document.getElementById(id);
+
+let initialPersona = "jarvis";
+try {
+  const saved = localStorage.getItem("companion_voice_persona");
+  if (saved && ["jarvis", "friday", "standard"].includes(saved)) {
+    initialPersona = saved;
+  }
+} catch(e) {}
+
 const S = {
   sid: null,
   lang: "en",
+  persona: initialPersona,
   rec: null,
   isRecording: false,
   userWantsRecording: false,
@@ -699,11 +833,32 @@ const S = {
   audioCtx: null,
   analyser: null,
   micStream: null,
-  animId: null
+  animId: null,
+  voices: []
 };
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const T = k => (L[S.lang] && L[S.lang][k]) || L.en[k];
+
+/* Persona Switcher */
+function setPersona(p) {
+  if (!["jarvis", "friday", "standard"].includes(p)) p = "jarvis";
+  S.persona = p;
+  try {
+    localStorage.setItem("companion_voice_persona", p);
+  } catch(e) {}
+
+  document.querySelectorAll(".persona-btn").forEach(btn => {
+    const isCur = btn.dataset.p === p;
+    btn.classList.toggle("active", isCur);
+    btn.setAttribute("aria-checked", isCur ? "true" : "false");
+  });
+
+  const statusEl = $("statusPersona");
+  if (statusEl) {
+    statusEl.textContent = p.toUpperCase();
+  }
+}
 
 async function api(path, opts){
   const r = await fetch(path, opts);
@@ -741,16 +896,86 @@ function labels(){
   document.documentElement.lang = S.lang;
 
   if (S.isRecording) {
+    $("capsuleMic").classList.remove("is-idle");
+    $("capsuleMic").classList.add("is-recording");
     $("capsuleIdle").hidden = true;
     $("capsuleRecording").hidden = false;
   } else {
+    $("capsuleMic").classList.remove("is-recording");
+    $("capsuleMic").classList.add("is-idle");
     $("capsuleIdle").hidden = false;
     $("capsuleRecording").hidden = true;
   }
 }
 
-/* ---------- Text to Speech (bot -> user) ---------- */
+/* ---------- Text to Speech (bot -> user) & Voice Personas ---------- */
 function speakable(t){ return t.replace(/\n- /g, ". ").replace(/\n+/g, ". "); }
+
+function loadVoices(){
+  if (!("speechSynthesis" in window)) return;
+  const list = speechSynthesis.getVoices() || [];
+  if (list.length) S.voices = list;
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function findBestVoice(lang, persona){
+  loadVoices();
+  const voices = S.voices.length ? S.voices : (("speechSynthesis" in window) ? (speechSynthesis.getVoices() || []) : []);
+  if (!voices.length) return null;
+
+  // Regional languages: Kannada, Telugu, Hindi
+  if (lang !== "en") {
+    const code = (L[lang] && L[lang].rec) || lang;
+    const prefix = code.slice(0, 2).toLowerCase();
+    return voices.find(v => v.lang.replace("_", "-").toLowerCase() === code.toLowerCase()) ||
+           voices.find(v => v.lang.replace("_", "-").toLowerCase().startsWith(prefix)) ||
+           null;
+  }
+
+  // English Persona Selection
+  const enVoices = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith("en"));
+  if (!enVoices.length) return voices[0] || null;
+
+  if (persona === "jarvis") {
+    // Best available British male voice
+    const priorities = ["google uk english male", "daniel", "arthur", "george", "oliver"];
+    for (const p of priorities) {
+      const match = enVoices.find(v => v.name.toLowerCase().includes(p));
+      if (match) return match;
+    }
+    const gbMale = enVoices.find(v => (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk")) && v.name.toLowerCase().includes("male"));
+    if (gbMale) return gbMale;
+    const gb = enVoices.find(v => v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk"));
+    if (gb) return gb;
+    const anyMale = enVoices.find(v => v.name.toLowerCase().includes("male") || v.name.toLowerCase().includes("guy") || v.name.toLowerCase().includes("david"));
+    if (anyMale) return anyMale;
+    return enVoices[0];
+  }
+
+  if (persona === "friday") {
+    // Best available Irish or British female voice
+    const priorities = ["moira", "google uk english female", "sonia", "libby", "hazel", "kate", "serena"];
+    for (const p of priorities) {
+      const match = enVoices.find(v => v.name.toLowerCase().includes(p));
+      if (match) return match;
+    }
+    const ie = enVoices.find(v => v.lang.toLowerCase().includes("ie") || v.name.toLowerCase().includes("irish"));
+    if (ie) return ie;
+    const gbFemale = enVoices.find(v => (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk")) && (v.name.toLowerCase().includes("female") || !v.name.toLowerCase().includes("male")));
+    if (gbFemale) return gbFemale;
+    const anyFemale = enVoices.find(v => v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("samantha") || v.name.toLowerCase().includes("victoria"));
+    if (anyFemale) return anyFemale;
+    return enVoices[0];
+  }
+
+  // Standard Persona: Neutral default English
+  const inVoice = enVoices.find(v => v.lang.replace("_", "-").toLowerCase() === "en-in");
+  return inVoice || enVoices[0];
+}
 
 async function speak(text){
   stopSpeech();
@@ -775,16 +1000,44 @@ async function speak(text){
   }
 
   if (!("speechSynthesis" in window)) return;
-  const code = T("rec");
-  const voices = speechSynthesis.getVoices();
-  if (voices.length && !voices.some(v => v.lang.replace("_","-").toLowerCase().startsWith(code.slice(0, 2).toLowerCase()))) {
-    warn(T("novoice"));
-    return;
+
+  const targetVoice = findBestVoice(S.lang, S.persona);
+  const code = targetVoice ? targetVoice.lang : T("rec");
+
+  // Cadence and spoken intro tuning
+  let pitch = 1.0;
+  let rate = 0.95;
+  let intro = "";
+
+  if (S.lang === "en") {
+    if (S.persona === "jarvis") {
+      pitch = 0.88;
+      rate = 0.96;
+      intro = Math.random() < 0.5 ? "Right away. " : "Certainly. ";
+    } else if (S.persona === "friday") {
+      pitch = 1.08;
+      rate = 1.02;
+      intro = Math.random() < 0.5 ? "On it. " : "Got it. ";
+    } else {
+      pitch = 1.0;
+      rate = 1.0;
+      intro = "";
+    }
+  } else {
+    // Native regional languages: kn, te, hi
+    pitch = 1.0;
+    rate = 0.95;
+    intro = "";
   }
+
+  const spokenText = intro + t;
+
   await new Promise(res => {
-    const u = new SpeechSynthesisUtterance(t);
+    const u = new SpeechSynthesisUtterance(spokenText);
     u.lang = code;
-    u.rate = 0.95;
+    if (targetVoice) u.voice = targetVoice;
+    u.pitch = pitch;
+    u.rate = rate;
     u.onend = u.onerror = res;
     speechSynthesis.speak(u);
     setTimeout(res, 60000);
@@ -1041,8 +1294,12 @@ function showTyped(on){
 }
 
 /* ---------- Event Wiring ---------- */
-document.querySelectorAll("#pick button").forEach(b => {
+document.querySelectorAll("#pick .lang-btn").forEach(b => {
   b.onclick = () => begin(b.dataset.l);
+});
+
+document.querySelectorAll(".persona-btn").forEach(b => {
+  b.onclick = () => setPersona(b.dataset.p);
 });
 
 // Idle pill tap -> start recording
@@ -1099,12 +1356,15 @@ $("restart").onclick = async () => {
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 (async function init(){
+  setPersona(S.persona);
+
   const ul = $("status");
-  const li = (k, v) => {
+  const li = (k, v, id) => {
     const e = document.createElement("li");
-    e.innerHTML = `<strong>${k}</strong>: <span>${v}</span>`;
+    e.innerHTML = `<strong>${k}</strong>: <span ${id ? `id="${id}"` : ""}>${v}</span>`;
     ul.appendChild(e);
   };
+  li("Voice persona", S.persona.toUpperCase(), "statusPersona");
   li("Browser speech input", SR ? "available (continuous Web Speech API)" : "not supported in this browser");
   li("Browser spoken replies", ("speechSynthesis" in window) ? "available" : "not supported");
   try {
