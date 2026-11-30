@@ -2,7 +2,7 @@
 Pure Python so it can be tested without audio, an LLM, or a server."""
 import uuid
 from dataclasses import dataclass, field
-from .i18n import FIELDS, t
+from .i18n import FIELDS, t, UI
 from .eligibility import load_forms, evaluate
 from .extraction import parse_field, parse_bool, normalize_digits
 
@@ -93,6 +93,12 @@ class DialogueManager:
                 return k
         return None
 
+    def _reask_prompt(self, field_key, lang):
+        specific_key = f"reask_{field_key}"
+        if specific_key in UI:
+            return t(specific_key, lang)
+        return t("reask", lang) + FIELDS[field_key]["question"][lang]
+
     # ---- main entry
     def start(self, lang="en"):
         s = Session(lang=lang)
@@ -113,7 +119,7 @@ class DialogueManager:
             val, ok = parse_field(s.pending, text)
             if not ok:
                 s.retries += 1
-                msg = t("reask", s.lang) + FIELDS[s.pending]["question"][s.lang]
+                msg = self._reask_prompt(s.pending, s.lang)
                 if s.retries >= MAX_RETRIES: msg += "\n" + t("help_human", s.lang); self._flag(s)
                 return msg
             s.answers[s.pending] = val; s.retries = 0
@@ -140,7 +146,7 @@ class DialogueManager:
             val, ok = parse_field(s.pending, text)
             if not ok:
                 s.retries += 1
-                return t("reask", s.lang) + FIELDS[s.pending]["question"][s.lang]
+                return self._reask_prompt(s.pending, s.lang)
             s.answers[s.pending] = val; s.retries = 0
             return t("changed", s.lang) + "\n" + self._to_confirm(s)
 

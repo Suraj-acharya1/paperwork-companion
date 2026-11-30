@@ -1,6 +1,6 @@
 import unittest, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from app.extraction import parse_int, parse_bool, parse_choice, parse_text
+from app.extraction import parse_int, parse_bool, parse_choice, parse_text, parse_field
 from app.dialogue import DialogueManager
 from app.pdf_gen import build_draft_pdf
 
@@ -30,6 +30,41 @@ class Extraction(unittest.TestCase):
         self.assertTrue(parse_bool("सही है।"))
         self.assertTrue(parse_bool("ಸರಿಯಾಗಿದೆ."))
         self.assertTrue(parse_bool("సరిగ్గా ఉంది."))
+    def test_occupation_and_purpose_validation(self):
+        # ASR phonetic normalization: "retired version" -> "retired person"
+        val, ok = parse_field("occupation", "retired version")
+        self.assertTrue(ok)
+        self.assertEqual(val, "retired person")
+
+        val, ok = parse_field("occupation", "former")
+        self.assertTrue(ok)
+        self.assertEqual(val, "farmer")
+
+        # Invalid occupation should be rejected
+        val, ok = parse_field("occupation", "blue table")
+        self.assertFalse(ok)
+        self.assertIsNone(val)
+
+        val, ok = parse_field("occupation", "banana")
+        self.assertFalse(ok)
+        self.assertIsNone(val)
+
+        # Purpose validation: short words and with trailing period
+        val, ok = parse_field("purpose", "Job.")
+        self.assertTrue(ok)
+        self.assertEqual(val, "job")
+
+        val, ok = parse_field("purpose", "job")
+        self.assertTrue(ok)
+        self.assertEqual(val, "job")
+
+        val, ok = parse_field("purpose", "for college admission")
+        self.assertTrue(ok)
+        self.assertEqual(val, "education")
+
+        val, ok = parse_field("purpose", "blue table")
+        self.assertFalse(ok)
+        self.assertIsNone(val)
 
 def run(dm, lang, utterances):
     s, _ = dm.start(lang); out = None
@@ -54,8 +89,36 @@ class Flows(unittest.TestCase):
         s, out = run(self.dm, "kn", ["ಪಡಿತರ ಚೀಟಿ ಬೇಕು", "ಲಕ್ಷ್ಮಿ", "೪೫", "ಮಹಿಳೆ", "5", "೧ ಲಕ್ಷ", "ಬಳ್ಳಾರಿ", "ಇಲ್ಲ", "ಹೌದು"])
         self.assertEqual(s.answers["annual_income"], 100000); self.assertTrue(s.result["eligible"])
     def test_income_cert_telugu(self):
-        s, out = run(self.dm, "te", ["ఆదాయ ಧೃవీకరణ పత్రం కావాలి", "రాము", "30", "రైతు", "60 వేలు", "అనంతపురం", "స్కాలర్‌షిప్", "అవును"])
+        s, out = run(self.dm, "te", ["ఆదాయ ధృవీకరణ పత్రం కావాలి", "రాము", "30", "రైతు", "60 వేలు", "అనంతపురం", "స్కాలర్‌షిప్", "అవును"])
         self.assertEqual(s.state, "done"); self.assertEqual(s.answers["annual_income"], 60000)
+    def test_occupation_reask_helpful_prompt(self):
+        s, _ = self.dm.start("en")
+        self.dm.handle(s, "income certificate")
+        self.dm.handle(s, "Ramesh")
+        self.dm.handle(s, "35")
+        # pending is occupation
+        out = self.dm.handle(s, "blue table")
+        self.assertIn("That doesn't sound like a valid occupation", out)
+        self.assertEqual(s.pending, "occupation")
+        # correct input with ASR slip
+        out = self.dm.handle(s, "retired version")
+        self.assertEqual(s.answers["occupation"], "retired person")
+        self.assertEqual(s.pending, "annual_income")
+    def test_purpose_reask_and_acceptance(self):
+        s, _ = self.dm.start("en")
+        self.dm.handle(s, "income certificate")
+        self.dm.handle(s, "Ramesh")
+        self.dm.handle(s, "35")
+        self.dm.handle(s, "farmer")
+        self.dm.handle(s, "50000")
+        self.dm.handle(s, "Ballari")
+        # pending is purpose
+        out = self.dm.handle(s, "random gibberish")
+        self.assertIn("That doesn't sound like a valid purpose", out)
+        self.assertEqual(s.pending, "purpose")
+        out = self.dm.handle(s, "Job.")
+        self.assertEqual(s.answers["purpose"], "job")
+        self.assertEqual(s.state, "confirm")
     def test_correction(self):
         s, _ = run(self.dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari"])
         self.assertEqual(s.state, "confirm")

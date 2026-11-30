@@ -55,13 +55,29 @@ NO = NO_WORDS
 MALE = {"male", "man", "m", "boy", "purush", "पुरुष", "मर्द", "आदमी", "पुरुषर", "ಪುರುಷ", "ಗಂಡು", "ಗಂಡಸು", "పురుషుడు", "మగ", "మగవాడు", "పురుష"}
 FEMALE = {"female", "woman", "f", "girl", "mahila", "स्त्री", "महिला", "औरत", "लड़की", "ಮಹಿಳೆ", "ಹೆಣ್ಣು", "ಸ್ತ್ರೀ", "స్త్రీ", "ఆడ", "మహిళ", "ఆడది"}
 
-LAKH = ("lakh", "lakhs", "lac", "लाख", "ಲಕ್ಷ", "లక్ష", "లಕ್ಷలు")
+LAKH = ("lakh", "lakhs", "lac", "लाख", "ಲಕ್ಷ", "లక్ష", "లక్షలు")
 THOUSAND = ("thousand", "k", "हज़ार", "हजार", "ಸಾವಿರ", "ವೇಲ", "వెయ్యి", "వేయి", "వేలు")
 CRORE = ("crore", "करोड़", "ಕೋಟಿ", "కోటి")
 
 EN_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
           "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
           "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
+
+# Common speech-to-text / ASR phonetic slips to normalize
+ASR_REPLACEMENTS = [
+    (re.compile(r"\bretired\s+version\b", re.I), "retired person"),
+    (re.compile(r"\bformer\b", re.I), "farmer"),
+    (re.compile(r"\bdaily\s+wages\b", re.I), "daily-wage worker"),
+    (re.compile(r"\bdaily\s+wage\b", re.I), "daily-wage worker"),
+    (re.compile(r"\bday\s+laborer\b", re.I), "daily-wage worker"),
+    (re.compile(r"\bday\s+labourer\b", re.I), "daily-wage worker"),
+]
+
+def apply_asr_fixes(text: str) -> str:
+    s = text
+    for pattern, replacement in ASR_REPLACEMENTS:
+        s = pattern.sub(replacement, s)
+    return s
 
 def _tokens(text):
     clean = normalize_text(text)
@@ -115,8 +131,122 @@ def parse_int(text, lo=None, hi=None):
     if hi is not None and val > hi: return None
     return val
 
-_FILLER = re.compile(r"^(my name is|name is|i am|i'm|this is|मेरा नाम|नाम|मेरी पेरु|ನನ್ನ ಹೆಸರು|ನನ್ನ ಹೆಸರೇ|ನಾ పేరు)\s+", re.I)
-_TAIL = re.compile(r"\s+(है|हूँ|हूं|ಆಗಿದೆ|ಅಂತ|ಎಂದು|అండి|అని|అంటారు|is|hai|ante)$", re.I)
+_FILLER = re.compile(r"^(my name is|name is|i am|i'm|this is|मेरा नाम|नाम|मेरी पेरु|ನನ್ನ ಹೆಸರು|ನನ್ನ ಹೆಸರೇ|ನಾ పేరు|i do|i work as|i am a|i am an|काम|ಕೆಲಸ|పని)\s+", re.I)
+_TAIL = re.compile(r"\s+(है|हूँ|हूं|ಆಗಿದೆ|ಅಂತ|ಎಂದು|ಅಂಡಿ|అని|అంటారు|is|hai|ante|work|job)$", re.I)
+
+# Recognised occupations / work keywords in English, Hindi, Kannada, Telugu
+OCCUPATION_MAP = [
+    # English terms & canonical forms
+    ("farmer", ["farmer", "farming", "agriculture", "cultivator", "peasant", "krishi", "kisan", "raitha", "raithu"]),
+    ("retired person", ["retired person", "retired", "pensioner", "ex-serviceman", "former employee"]),
+    ("daily-wage worker", ["daily-wage worker", "daily wage worker", "daily wage", "daily-wage", "worker", "laborer", "labourer", "coolie", "mazdoor", "cooly", "daily labour"]),
+    ("student", ["student", "studying", "learner", "scholar", "candidate"]),
+    ("homemaker", ["homemaker", "housewife", "home maker", "house wife", "domestic"]),
+    ("teacher", ["teacher", "lecturer", "professor", "tutor", "instructor", "master", "guru"]),
+    ("driver", ["driver", "chauffeur", "auto driver", "cab driver", "taxi driver"]),
+    ("shopkeeper", ["shopkeeper", "shop owner", "merchant", "vendor", "retailer", "trader"]),
+    ("business", ["business", "businessman", "businesswoman", "entrepreneur", "self employed", "self-employed", "trade", "commerce"]),
+    ("artisan", ["artisan", "carpenter", "weaver", "blacksmith", "potter", "tailor", "mason", "painter", "electrician", "plumber", "mechanic"]),
+    ("private employee", ["private employee", "private job", "private service", "company employee", "office worker", "clerk", "it employee", "software engineer", "staff"]),
+    ("government employee", ["government employee", "govt employee", "government job", "govt job", "civil servant", "sarkari"]),
+    ("unemployed", ["unemployed", "jobless", "looking for work", "no work", "none"]),
+    # Hindi
+    ("किसान", ["किसान", "खेती", "कृषि", "काश्तकार"]),
+    ("सेवानिवृत्त", ["सेवानिवृत्त", "रिटायर्ड", "पेंशनर"]),
+    ("मजदूर", ["मजदूर", "मज़दूर", "दिहाड़ी", "श्रमिक", "कुली"]),
+    ("विद्यार्थी", ["विद्यार्थी", "छात्र", "छात्रा", "पढ़ाई"]),
+    ("गृहणी", ["गृहणी", "गृहिणी", "हाउसवाइफ"]),
+    ("शिक्षक", ["शिक्षक", "शिक्षिका", "अध्यापक"]),
+    ("चालक", ["चालक", "ड्राइवर"]),
+    ("दुकानदार", ["दुकानदार", "व्यापारी"]),
+    ("व्यवसाय", ["व्यवसाय", "व्यापार", "कारोबार"]),
+    ("कारीगर", ["कारीगर", "बढ़ई", "दर्जी"]),
+    ("नौकरी", ["नौकरी", "प्राइवेट नौकरी", "सरकारी नौकरी", "कर्मचारी"]),
+    ("बेरोजगार", ["बेरोजगार", "बेरोज़गार"]),
+    # Kannada
+    ("ರೈತ", ["ರೈತ", "ಕೃಷಿ", "ವ್ಯವಸಾಯ", "ಕೃಷಿಕ"]),
+    ("ನಿವೃತ್ತ", ["ನಿವೃತ್ತ", "ರಿಟೈರ್ಡ್", "ಪೆನ್ಷನರ್"]),
+    ("ದಿನಗೂಲಿ ಕಾರ್ಮಿಕ", ["ದಿನಗೂಲಿ", "ಕೂಲಿ", "ಕಾರ್ಮಿಕ", "ಕೂಲಿಕಾರ"]),
+    ("ವಿದ್ಯಾರ್ಥಿ", ["ವಿದ್ಯಾರ್ಥಿ", "ವಿದ್ಯಾರ್ಥಿನಿ", "ಓದುತ್ತಿದ್ದೇನೆ"]),
+    ("ಗೃಹಿಣಿ", ["ಗೃಹಿಣಿ", "ಮನೆಕೆಲಸ"]),
+    ("ಶಿಕ್ಷಕ", ["ಶಿಕ್ಷಕ", "ಶಿಕ್ಷಕಿ", "ಮೇಷ್ಟ್ರು"]),
+    ("ಚಾಲಕ", ["ಚಾಲಕ", "ಡ್ರೈವರ್"]),
+    ("ಅಂಗಡಿಯವ", ["ಅಂಗಡಿಯವ", "ವ್ಯಾಪಾರಿ", "ವರ್ತಕ"]),
+    ("ವ್ಯಾಪಾರ", ["ವ್ಯಾಪಾರ", "ಉದ್ಯಮ"]),
+    ("ಉದ್ಯೋಗಿ", ["ಉದ್ಯೋಗಿ", "ಖಾಸಗಿ ಕೆಲಸ", "ಸರ್ಕಾರಿ ಕೆಲಸ"]),
+    ("ನಿರುದ್ಯೋಗಿ", ["ನಿರುದ್ಯೋಗಿ"]),
+    # Telugu
+    ("రైతు", ["రైతు", "వ్యవసాయం", "కృషి"]),
+    ("రిటైర్డ్", ["రిటైర్డ్", "పెన్షనర్", "విశ్రాంత"]),
+    ("రోజువారీ కూలీ", ["కూలీ", "రోజువారీ కూలీ", "కూలి", "శ్రామికుడు", "కార్మికుడు"]),
+    ("విద్యార్థి", ["విద్యార్థి", "విద్యార్థిని", "చదువు"]),
+    ("గృహిణి", ["గృహిణి", "ఇంటి పని"]),
+    ("ఉపాధ్యాయుడు", ["ఉపాధ్యాయుడు", "ఉపాధ్యాయురాలు", "టీచర్"]),
+    ("డ్రైవర్", ["డ్రైవర్"]),
+    ("దుకాణదారుడు", ["దుకాణదారుడు", "వ్యాపారి"]),
+    ("వ్యాపారం", ["వ్యాపారం"]),
+    ("ఉద్యోగి", ["ఉద్యోగి", "ప్రైవేట్ ఉద్యోగం", "ప్రభుత్వ ఉద్యోగం"]),
+    ("నిరుద్యోగి", ["నిరుద్యోగి"]),
+]
+
+def parse_occupation(text: str):
+    """Normalize and validate occupation against recognized professions."""
+    cleaned = normalize_text(apply_asr_fixes(text))
+    # Remove common filler prefixes/suffixes
+    cleaned = _FILLER.sub("", cleaned)
+    cleaned = _TAIL.sub("", cleaned).strip()
+
+    # Direct check against known phrases
+    for canonical, keywords in OCCUPATION_MAP:
+        for kw in keywords:
+            if kw in cleaned:
+                # Return the cleaned match or the canonical name
+                return canonical
+    return None
+
+# Valid certificate purposes across languages
+PURPOSE_MAP = [
+    # English
+    ("job", ["job", "employment", "service", "recruitment", "interview", "joining"]),
+    ("scholarship", ["scholarship", "fellowship", "stipend", "freeship"]),
+    ("education", ["education", "college", "school", "admission", "study", "studies", "university", "hostel"]),
+    ("scheme", ["scheme", "government scheme", "subsidy", "welfare", "yojana", "financial aid", "aid"]),
+    ("pension", ["pension", "old age pension", "widow pension"]),
+    ("ration", ["ration card", "ration", "food card", "bpl"]),
+    ("bank", ["bank", "loan", "bank loan", "credit", "account"]),
+    ("government work", ["government work", "govt work", "office", "court", "official", "certificate"]),
+    # Hindi
+    ("नौकरी", ["नौकरी", "रोजगार", "भर्ती"]),
+    ("छात्रवृत्ति", ["छात्रवृत्ति", "स्कॉलरशिप"]),
+    ("शिक्षा", ["शिक्षा", "कॉलेज", "स्कूल", "दाखिला", "प्रवेश", "पढ़ाई"]),
+    ("योजना", ["योजना", "सरकारी योजना", "सब्सिडी", "लाभ"]),
+    ("ऋण", ["ऋण", "लोन", "बैंक"]),
+    ("राशन", ["राशन"]),
+    # Kannada
+    ("ಕೆಲಸ", ["ಕೆಲಸ", "ಉದ್ಯೋಗ", "ನೇಮಕಾತಿ"]),
+    ("ವಿದ್ಯಾರ್ಥಿವೇತನ", ["ವಿದ್ಯಾರ್ಥಿವೇತನ", "ಸ್ಕಾಲರ್‌ಶಿಪ್"]),
+    ("ಶಿಕ್ಷಣ", ["ಶಿಕ್ಷಣ", "ಕಾಲೇಜು", "ಶಾಲೆ", "ಪ್ರವೇಶ"]),
+    ("ಯೋಜನೆ", ["ಯೋಜನೆ", "ಸಹಾಯಧನ", "ಸರ್ಕಾರಿ ಸೌಲಭ್ಯ"]),
+    ("ಸಾಲ", ["ಸಾಲ", "ಬ್ಯಾಂಕ್ ಸಾಲ"]),
+    # Telugu
+    ("ఉద్యోగం", ["ఉద్యోగం", "ఉద్యోగ", "కొలువు"]),
+    ("స్కాలర్‌షిప్", ["స్కాలర్‌షిప్", "స్కాలర్షిప్"]),
+    ("విద్య", ["విద్య", "చదువు", "కాలేజీ", "స్కూల్", "అడ్మిషన్"]),
+    ("పథకం", ["పథకం", "సంక్షేమ పథకం", "సబ్సిడీ"]),
+    ("రుణం", ["రుణం", "లోన్", "బ్యాంక్ రుణం"]),
+]
+
+def parse_purpose(text: str):
+    """Normalize and validate certificate purpose."""
+    cleaned = normalize_text(text)
+    # Strip common sentence tails
+    cleaned = _TAIL.sub("", cleaned).strip()
+
+    for canonical, keywords in PURPOSE_MAP:
+        for kw in keywords:
+            if kw in cleaned or kw == cleaned:
+                return canonical
+    return None
 
 def parse_text(text):
     s = text.strip().strip(".।")
@@ -128,8 +258,16 @@ def parse_field(field_key, text):
     """Return (value, ok). Never guesses: returns (None, False) on low confidence so the dialogue re-asks."""
     spec = FIELDS[field_key]
     typ = spec["type"]
-    if typ == "int": v = parse_int(text, spec.get("min"), spec.get("max"))
-    elif typ == "bool": v = parse_bool(text)
-    elif typ == "choice": v = parse_choice(text, spec["choices"])
-    else: v = parse_text(text)
+    if field_key == "occupation":
+        v = parse_occupation(text)
+    elif field_key == "purpose":
+        v = parse_purpose(text)
+    elif typ == "int":
+        v = parse_int(text, spec.get("min"), spec.get("max"))
+    elif typ == "bool":
+        v = parse_bool(text)
+    elif typ == "choice":
+        v = parse_choice(text, spec["choices"])
+    else:
+        v = parse_text(text)
     return v, v is not None
