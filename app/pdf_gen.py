@@ -74,6 +74,18 @@ def build_draft_pdf(form, answers, result, lang="en") -> bytes:
         if lang != "en" and indic_ok:
             y -= 5*mm; c.setFont(font, 9); c.drawString(27*mm, y, cl_loc[i])
         y -= 7*mm
+    wtg_en = form.get("where_to_go", {}).get("en")
+    if wtg_en:
+        y -= 4*mm; y = _check_page(y); c.setFont("Helvetica-Bold", 11); c.drawString(20*mm, y, "Where to go / Next steps"); y -= 7*mm
+        wtg_loc = form.get("where_to_go", {}).get(lang, wtg_en)
+        items = wtg_en if isinstance(wtg_en, list) else [wtg_en]
+        loc_items = wtg_loc if isinstance(wtg_loc, list) else [wtg_loc]
+        for i, item in enumerate(items):
+            y = _check_page(y)
+            c.setFont("Helvetica", 9); c.drawString(22*mm, y, f"- {item[:100]}")
+            if lang != "en" and indic_ok and i < len(loc_items):
+                y -= 4.5*mm; c.setFont(font, 8.5); c.drawString(25*mm, y, loc_items[i][:110])
+            y -= 6*mm
     c.setFont("Helvetica-Oblique", 8); c.setFillGray(0.3)
     c.drawString(20*mm, 15*mm, "Verify all details and eligibility at the office or with a volunteer. No Aadhaar number is stored by this tool.")
     c.showPage(); c.save()

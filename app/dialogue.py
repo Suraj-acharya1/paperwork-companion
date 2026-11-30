@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass, field
 from .i18n import FIELDS, t, UI
 from .eligibility import load_forms, evaluate
-from .extraction import parse_field, parse_bool, normalize_digits, normalize_text
+from .extraction import parse_field, parse_bool, normalize_digits, normalize_text, parse_gas_service_type, parse_aadhaar_service_type, parse_education_level
 
 MAX_RETRIES = 2   # after this many failed attempts, offer the human-help path
 
@@ -35,14 +35,14 @@ OFFICE_PHRASES = [
 ]
 
 SCHEME_WORDS = {
-    "scholarship", "scholarships", "ssp", "vidyasiri", "epass", "nsp",
-    "छात्रवृत्ति", "छात्रवृति", "स्कॉलरशिप",
-    "ವಿದ್ಯಾರ್ಥಿವೇತನ", "ಸ್ಕಾಲರ್‌ಶಿಪ್", "ಸ್ಕಾಲರ್ಶಿಪ್",
-    "స్కాలర్‌షిప్", "స్కాలర్షిప్", "విద్యార్థివేతనం"
+    "housing", "house", "pmay", "ashraya", "health card", "ayushman", "arogya",
+    "आवास", "घर", "स्वास्थ्य", "आयुष्मान",
+    "ವಸತಿ", "ಮನೆ", "ಆರೋಗ್ಯ", "ಆಯುಷ್ಮಾನ್",
+    "గృహ", "ఇల్లు", "ఆరోగ్య", "ఆయుష్మాన్"
 }
 
 SCHEME_PHRASES = [
-    "post matric", "pre matric", "fee concession", "fee reimbursement", "ವಿದ್ಯಾರ್ಥಿ ವೇತನ", "ఫీజు రీయింబర్స్"
+    "housing scheme", "pmay scheme", "health insurance", "arogya karnataka", "ವಸತಿ ಯೋಜನೆ", "ఇళ్ల పథకం"
 ]
 
 def detect_opening_intent(text: str) -> str | None:
@@ -80,10 +80,20 @@ class DialogueManager:
         self.extractor = extractor      # optional LLM hook: (text, lang, field_keys) -> {key: raw_value}
 
     def _prefill(self, s, text):
-        """Use the LLM (if configured) to fill several fields from the opening sentence. Failures are silent."""
+        """Use fast heuristics or LLM (if configured) to fill fields from the opening sentence. Failures are silent."""
+        keys = self.forms[s.form_id]["fields"]
+        if s.form_id == "gas_booking" and "gas_service_type" in keys and "gas_service_type" not in s.answers:
+            st = parse_gas_service_type(text)
+            if st: s.answers["gas_service_type"] = st
+        if s.form_id == "aadhaar_card" and "aadhaar_service_type" in keys and "aadhaar_service_type" not in s.answers:
+            st = parse_aadhaar_service_type(text)
+            if st: s.answers["aadhaar_service_type"] = st
+        if s.form_id == "scholarship" and "education_level" in keys and "education_level" not in s.answers:
+            el = parse_education_level(text)
+            if el: s.answers["education_level"] = el
+
         if not self.extractor: return
         try:
-            keys = self.forms[s.form_id]["fields"]
             for k, raw in (self.extractor(text, s.lang, keys) or {}).items():
                 if k in keys and k not in s.answers:
                     val, ok = parse_field(k, str(raw))
@@ -129,10 +139,16 @@ class DialogueManager:
         parts = [t("eligible" if r["eligible"] else "not_eligible", s.lang)]
         if r["failed"]:
             parts.append(t("reasons", s.lang) + "\n- " + "\n- ".join(r["failed"]))
-            alts = form["alternatives"].get(s.lang) or form["alternatives"]["en"]
+            alts = form.get("alternatives", {}).get(s.lang) or form.get("alternatives", {}).get("en")
             if alts: parts.append(t("alternatives", s.lang) + "\n- " + "\n- ".join(alts))
-        cl = form["checklist"].get(s.lang) or form["checklist"]["en"]
-        parts.append(t("checklist", s.lang) + "\n- " + "\n- ".join(cl))
+        cl = form.get("checklist", {}).get(s.lang) or form.get("checklist", {}).get("en", [])
+        if cl: parts.append(t("checklist", s.lang) + "\n- " + "\n- ".join(cl))
+        wtg = form.get("where_to_go", {}).get(s.lang) or form.get("where_to_go", {}).get("en")
+        if wtg:
+            if isinstance(wtg, list):
+                parts.append(t("where_to_go", s.lang) + "\n- " + "\n- ".join(wtg))
+            else:
+                parts.append(t("where_to_go", s.lang) + "\n" + str(wtg))
         parts.append(t("disclaimer", s.lang))
         return "\n\n".join(parts)
 

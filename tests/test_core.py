@@ -84,6 +84,54 @@ class Extraction(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIsNone(val)
 
+    def test_new_fields_extraction(self):
+        # Land acres extraction in English and Indic languages
+        val, ok = parse_field("land_acres", "5 acres")
+        self.assertTrue(ok); self.assertEqual(val, 5)
+
+        val, ok = parse_field("land_acres", "2.5 acre")
+        self.assertTrue(ok); self.assertEqual(val, 2.5)
+
+        val, ok = parse_field("land_acres", "3 ಎಕರೆ")
+        self.assertTrue(ok); self.assertEqual(val, 3)
+
+        val, ok = parse_field("land_acres", "4 ఎకరాలు")
+        self.assertTrue(ok); self.assertEqual(val, 4)
+
+        val, ok = parse_field("land_acres", "2 एकड़")
+        self.assertTrue(ok); self.assertEqual(val, 2)
+
+        # Support type
+        val, ok = parse_field("support_type", "old age home care")
+        self.assertTrue(ok); self.assertEqual(val, "old age home care")
+
+        val, ok = parse_field("support_type", "monthly pension")
+        self.assertTrue(ok); self.assertEqual(val, "monthly pension")
+
+        # Gas service type
+        val, ok = parse_field("gas_service_type", "cylinder refill booking")
+        self.assertTrue(ok); self.assertEqual(val, "refill booking")
+
+        val, ok = parse_field("gas_service_type", "new gas connection")
+        self.assertTrue(ok); self.assertEqual(val, "new connection")
+
+        # Aadhaar service type
+        val, ok = parse_field("aadhaar_service_type", "update details")
+        self.assertTrue(ok); self.assertEqual(val, "update details")
+
+        val, ok = parse_field("aadhaar_service_type", "apply for new card")
+        self.assertTrue(ok); self.assertEqual(val, "new card")
+
+        # Education level
+        val, ok = parse_field("education_level", "studying in degree college")
+        self.assertTrue(ok); self.assertEqual(val, "degree / higher education")
+
+        val, ok = parse_field("education_level", "PUC 2nd year")
+        self.assertTrue(ok); self.assertEqual(val, "puc / 12th")
+
+        val, ok = parse_field("education_level", "10th standard school")
+        self.assertTrue(ok); self.assertEqual(val, "school")
+
 def run(dm, lang, utterances):
     s, _ = dm.start(lang); out = None
     for u in utterances: out = dm.handle(s, u)
@@ -185,8 +233,8 @@ class Flows(unittest.TestCase):
 
     def test_opening_other_schemes_and_transition(self):
         s, _ = self.dm.start("en")
-        out = self.dm.handle(s, "Can I get a scholarship?")
-        self.assertIn("scholarships like SSP", out)
+        out = self.dm.handle(s, "Can I get a housing scheme?")
+        self.assertIn("covers 7 services", out)
         self.assertIn("Income Certificate", out)
         self.assertEqual(s.state, "route")
 
@@ -196,6 +244,35 @@ class Flows(unittest.TestCase):
         self.assertEqual(s.form_id, "income_certificate")
         self.assertIn("Income Certificate", out_yn)
         self.assertEqual(s.pending, "applicant_name")
+
+    def test_scholarship_flow(self):
+        s, out = run(self.dm, "en", ["I want scholarship", "Ananya Sharma", "20", "degree", "150000", "Bengaluru Urban", "yes"])
+        self.assertEqual(s.state, "done")
+        self.assertEqual(s.form_id, "scholarship")
+        self.assertTrue(s.result["eligible"])
+        self.assertIn("SSP", out)
+
+    def test_gas_booking_flow(self):
+        s, out = run(self.dm, "en", ["I need cylinder gas booking", "Suresh Kumar", "32", "refill", "Mysuru", "yes"])
+        self.assertEqual(s.state, "done")
+        self.assertEqual(s.form_id, "gas_booking")
+        self.assertTrue(s.result["eligible"])
+
+    def test_aadhaar_card_flow(self):
+        # Matches "other card" as requested
+        s, out = run(self.dm, "en", ["I need help with other card", "Pooja", "25", "update details", "Dharwad", "yes"])
+        self.assertEqual(s.state, "done")
+        self.assertEqual(s.form_id, "aadhaar_card")
+        self.assertTrue(s.result["eligible"])
+
+    def test_farmer_scheme_flow(self):
+        s, out = run(self.dm, "en", ["I am a farmer", "Basavaraj", "45", "5 acres", "Kharif Paddy", "Ballari", "yes"])
+        self.assertEqual(s.state, "done")
+        self.assertEqual(s.form_id, "farmer_scheme")
+        self.assertEqual(s.answers["land_acres"], 5)
+        self.assertEqual(s.answers["crop_season"], "Kharif Paddy")
+        self.assertTrue(s.result["eligible"])
+        self.assertIn("FRUITS", out)
 
     def test_correction(self):
         s, _ = run(self.dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari"])

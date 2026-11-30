@@ -350,6 +350,64 @@ def parse_text(text):
     s = _TAIL.sub("", s).strip()
     return s if len(s) >= 2 else None
 
+def parse_land_acres(text: str):
+    """Extract agricultural land in acres (supports int, float, and regional words)."""
+    cleaned = normalize_digits(normalize_text(text))
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:acres?|acre|ಎಕರೆ|ಎಕರೆಗಳು|ఎకరాలు|ఎకరం|एकड़)?", cleaned)
+    if m:
+        try:
+            val = float(m.group(1))
+            if 0 < val <= 10000:
+                return int(val) if val.is_integer() else val
+        except ValueError:
+            pass
+    num = parse_int(text, 1, 10000)
+    if num is not None:
+        return num
+    return None
+
+def parse_crop_season(text: str):
+    """Normalize and accept crop and season string."""
+    return parse_text(text)
+
+def parse_support_type(text: str):
+    """Map to 'monthly pension' vs 'old age home care'."""
+    low = normalize_text(text)
+    if any(k in low for k in ["home", "care", "shelter", "ashram", "ವೃದ್ಧಾಶ್ರಮ", "ಆಶ್ರಮ", "ಆರೈಕೆ", "వృద్ధాశ్రమం", "ఆశ్రమం", "సంరక్షణ", "वृद्धाश्रम", "आश्रम", "देखभाल"]):
+        return "old age home care"
+    if any(k in low for k in ["pension", "monthly", "money", "ವೇತನ", "ಪಿಂಚಣಿ", "ಮಾಸಿಕ", "ಹಣ", "పెన్షన్", "పింఛన్", "నెలవారీ", "డబ్బు", "पेंशन", "पेन्शन", "मासिक", "रुपये"]):
+        return "monthly pension"
+    return None
+
+def parse_gas_service_type(text: str):
+    """Map to 'new connection' vs 'refill booking'."""
+    low = normalize_text(text)
+    if any(k in low for k in ["refill", "booking", "cylinder", "cylinder booking", "gas refill", "ರಿಫಿಲ್", "ಬುಕಿಂಗ್", "ಸಿಲಿಂಡರ್", "రీఫిల్", "బుకింగ్", "సిలిండర్", "रिफिल", "बुकिंग", "सिलेंडर"]):
+        return "refill booking"
+    if any(k in low for k in ["new", "connection", "apply", "ujjwala", "ಹೊಸ", "ಸಂಪರ್ಕ", "ಉಜ್ವಲ", "కొత్త", "కనెక్షన్", "ఉజ్వల", "नया", "कनेक्शन", "उज्ज्वला"]):
+        return "new connection"
+    return None
+
+def parse_aadhaar_service_type(text: str):
+    """Map to 'new card' vs 'update details'."""
+    low = normalize_text(text)
+    if any(k in low for k in ["update", "change", "correction", "modify", "details", "address", "ನವೀಕರಣ", "ಬದಲಾವಣೆ", "ತಿದ್ದುಪಡಿ", "అప్‌డేట్", "మార్పు", "సవరణ", "अपडेट", "सुधार", "बदलाव"]):
+        return "update details"
+    if any(k in low for k in ["new", "fresh", "apply", "card", "enroll", "enrollment", "ಹೊಸ", "ನೋಂದಣಿ", "కొత్త", "నమోదు", "नया", "नामांकन"]):
+        return "new card"
+    return None
+
+def parse_education_level(text: str):
+    """Map to 'school', 'puc / 12th', or 'degree / higher education'."""
+    low = normalize_text(text)
+    if any(k in low for k in ["degree", "college", "graduation", "btech", "bsc", "bcom", "ba", "engineering", "diploma", "masters", "university", "pg", "ಪದವಿ", "ಕಾಲೇಜು", "ಡಿಪ್ಲೊಮಾ", "డిగ్రీ", "కాలేజీ", "డిప్లొమా", "डिग्री", "कॉलेज", "स्नातक"]):
+        return "degree / higher education"
+    if any(k in low for k in ["puc", "11th", "12th", "intermediate", "inter", "plus two", "12", "11", "ಪಿಯುಸಿ", "ಇಂಟರ್", "ఇంటర్మీడియట్", "పీయూసీ", "12वीं", "बारहवीं", "इंटर"]):
+        return "puc / 12th"
+    if any(k in low for k in ["school", "10th", "sslc", "high school", "8th", "9th", "10", "ಶಾಲೆ", "ಎಸ್ಎಸ್ಎಲ್ಸಿ", "పాఠశాల", "స్కూల్", "स्कूल", "दसवीं"]):
+        return "school"
+    return None
+
 def parse_field(field_key, text):
     """Return (value, ok). Never guesses: returns (None, False) on low confidence so the dialogue re-asks."""
     spec = FIELDS[field_key]
@@ -358,8 +416,23 @@ def parse_field(field_key, text):
         v = parse_occupation(text)
     elif field_key == "purpose":
         v = parse_purpose(text)
-    elif typ == "int":
-        v = parse_int(text, spec.get("min"), spec.get("max"))
+    elif field_key == "land_acres":
+        v = parse_land_acres(text)
+    elif field_key == "crop_season":
+        v = parse_crop_season(text)
+    elif field_key == "support_type":
+        v = parse_support_type(text)
+    elif field_key == "gas_service_type":
+        v = parse_gas_service_type(text)
+    elif field_key == "aadhaar_service_type":
+        v = parse_aadhaar_service_type(text)
+    elif field_key == "education_level":
+        v = parse_education_level(text)
+    elif typ in ("int", "float"):
+        if typ == "float" and field_key == "land_acres":
+            v = parse_land_acres(text)
+        else:
+            v = parse_int(text, spec.get("min"), spec.get("max"))
     elif typ == "bool":
         v = parse_bool(text)
     elif typ == "choice":

@@ -1,0 +1,86 @@
+{
+  "id": "aadhaar_card",
+  "title": {
+    "en": "Aadhaar Card Service",
+    "hi": "आधार कार्ड सेवा",
+    "kn": "ಆಧಾರ್ ಕಾರ್ಡ್ ಸೇವೆ",
+    "te": "ఆధార్ కార్డు సేవ"
+  },
+  "keywords": [
+    "aadhaar",
+    "aadhar",
+    "other card",
+    "other cards",
+    "uidai",
+    "आधार",
+    "आधार कार्ड",
+    "ಆಧಾರ್",
+    "ಆಧಾರ್ ಕಾರ್ಡ್",
+    "ಇತರೆ ಕಾರ್ಡ್",
+    "ఆధార్",
+    "ఆధార్ కార్డు",
+    "ఇతర కార్డు"
+  ],
+  "fields": [
+    "applicant_name",
+    "age",
+    "aadhaar_service_type",
+    "district"
+  ],
+  "rules": [
+    {
+      "field": "age",
+      "op": ">=",
+      "value": 0,
+      "reason": {
+        "en": "Any Indian resident of any age (from newborn onwards) can enroll for an Aadhaar card (Baal Aadhaar for children under 5).",
+        "hi": "किसी भी उम्र का भारतीय निवासी आधार कार्ड (5 वर्ष से कम के बच्चों के लिए बाल आधार) बनवा सकता है।",
+        "kn": "ಯಾವುದೇ ವಯಸ್ಸಿನ ಭಾರತೀಯ ನಿವಾಸಿಗಳು ಆಧಾರ್ ಕಾರ್ಡ್ ಪಡೆಯಬಹುದು (5 ವರ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ ವಯಸ್ಸಿನ ಮಕ್ಕಳಿಗೆ ಬಾಲ ಆಧಾರ್).",
+        "te": "ఏ వయస్సు వారైనా ఆధార్ కార్డు పొందవచ్చు (5 సంవత్సరాల కంటే తక్కువ వయస్సు ఉన్న పిల్లలకు బాల ఆధార్)."
+      },
+      "source": "UIDAI Enrollment & Update Regulations"
+    }
+  ],
+  "checklist": {
+    "en": [
+      "Proof of Identity (POI: Voter ID, Passport, PAN card, or Ration Card)",
+      "Proof of Address (POA: Electricity bill, Water bill, Bank Passbook, or Ration card)",
+      "Date of Birth proof (Birth certificate, SSLC marksheet, or Passport)",
+      "Parent's Aadhaar card (mandatory if applicant is under 5 years old)",
+      "Existing Aadhaar card or registered mobile number (for update/correction requests)"
+    ],
+    "hi": [
+      "पहचान का प्रमाण (मतदाता पहचान पत्र, पासपोर्ट, पैन कार्ड या राशन कार्ड)",
+      "पते का प्रमाण (बिजली बिल, पानी बिल, बैंक पासबुक या राशन कार्ड)",
+      "जन्म तिथि का प्रमाण (जन्म प्रमाणपत्र, 10वीं की मार्कशीट या पासपोर्ट)",
+      "माता-पिता का आधार कार्ड (यदि आवेदक 5 वर्ष से कम उम्र का है)",
+      "वर्तमान आधार कार्ड की प्रति (अपडेट या सुधार के लिए)"
+    ],
+    "kn": [
+      "ಗುರುತಿನ ಪುರಾವೆ (ವೋಟರ್ ಐಡಿ, ಪಾಸ್‌ಪೋರ್ಟ್, ಪ್ಯಾನ್ ಕಾರ್ಡ್ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ)",
+      "ವಿಳಾಸದ ಪುರಾವೆ (ವಿದ್ಯುತ್ ಬಿಲ್, ನೀರಿನ ಬಿಲ್, ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ)",
+      "ಹುಟ್ಟಿದ ದಿನಾಂಕದ ಪುರಾವೆ (ಜನನ ಪ್ರಮಾಣಪತ್ರ, ಎಸ್ಸೆಸ್ಸೆಲ್ಸಿ ಅಂಕಪಟ್ಟಿ ಅಥವಾ ಪಾಸ್‌ಪೋರ್ಟ್)",
+      "ಪೋಷಕರ ಆಧಾರ್ ಕಾರ್ಡ್ (5 ವರ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ ವಯಸ್ಸಿನ ಮಗುವಾಗಿದ್ದರೆ ಕಡ್ಡಾಯ)",
+      "ಹಾಲಿ ಆಧಾರ್ ಕಾರ್ಡ್ ಪ್ರತಿ (ವಿಳಾಸ/ಮೊಬೈಲ್ ನವೀಕರಣಕ್ಕಾಗಿ)"
+    ],
+    "te": [
+      "గుర్తింపు రుజువు (ఓటరు కార్డు, పాస్‌పోర్ట్, పాన్ కార్డు లేదా రేషన్ కార్డు)",
+      "చిరునామా రుజువు (కరెంట్ బిల్లు, నీటి బిల్లు, బ్యాంక్ పాస్‌బుక్ లేదా రేషన్ కార్డు)",
+      "పుట్టిన తేదీ రుజువు (జనన ధృవీకరణ పత్రం లేదా 10వ తరగతి మార్కుల పత్రం)",
+      "తల్లిదండ్రుల ఆధార్ కార్డు (5 ఏళ్లలోపు పిల్లలకు తప్పనిసరి)",
+      "ప్రస్తుత ఆధార్ కార్డు (మొబైల్/చిరునామా మార్పుల కోసం)"
+    ]
+  },
+  "where_to_go": {
+    "en": "Nearest Aadhaar Seva Kendra (ASK), Head Post Office Aadhaar Center, Designated Bank Aadhaar Counter, or Grama One / Karnataka One center.",
+    "hi": "निकटतम आधार सेवा केंद्र (ASK), मुख्य डाकघर आधार केंद्र, अधिकृत बैंक आधार काउंटर या ग्राम वन / कर्नाटक वन केंद्र।",
+    "kn": "ಹತ್ತಿರದ ಆಧಾರ್ ಸೇವಾ ಕೇಂದ್ರ (ASK), ಮುಖ್ಯ ಅಂಚೆ ಕಚೇರಿ ಆಧಾರ್ ಕೇಂದ್ರ, ಅಧಿಕೃತ ಬ್ಯಾಂಕ್ ಆಧಾರ್ ಕೌಂಟರ್ ಅಥವಾ ಗ್ರಾಮ ಒನ್ / ಕರ್ನಾಟಕ ಒನ್ ಕೇಂದ್ರ.",
+    "te": "సమీప ఆధార్ సేవా కేంద్రం (ASK), ప్రధాన పోస్టాఫీసు ఆధార్ కేంద్రం, అధీకృత బ్యాంక్ ఆధార్ కౌంటర్ లేదా గ్రామ వన్ / కర్ణాటక వన్ కేంద్రం."
+  },
+  "alternatives": {
+    "en": ["myAadhaar Portal (myaadhaar.uidai.gov.in) for online address update and mobile download of e-Aadhaar"],
+    "hi": ["माईआधार पोर्टल (myaadhaar.uidai.gov.in) पर ऑनलाइन पता अपडेट और ई-आधार डाउनलोड"],
+    "kn": ["ಆನ್‌ಲೈನ್ ವಿಳಾಸ ನವೀಕರಣ ಮತ್ತು ಇ-ಆಧಾರ್ ಡೌನ್‌ಲೋಡ್‌ಗಾಗಿ myAadhaar ಪೋರ್ಟಲ್ (myaadhaar.uidai.gov.in)"],
+    "te": ["ఆన్‌లైన్ చిరునామా మార్పు మరియు ఇ-ఆధార్ డౌన్‌లోడ్ కోసం myAadhaar పోర్టల్ (myaadhaar.uidai.gov.in)"]
+  }
+}

@@ -51,6 +51,14 @@ class Http(unittest.TestCase):
         self.assertEqual(self.call("POST", f"/api/session/{sid}/message", {"text": 5})[0], 400)
         self.assertEqual(self.call("GET", f"/api/session/{sid}/draft.pdf")[0], 409)
 
+    def test_turn_api_endpoint(self):
+        _, _, b = self.call("POST", "/api/session", {"lang": "en"}); sid = json.loads(b)["session_id"]
+        st, _, b = self.call("POST", "/api/turn", {"session_id": sid, "text": "I want ration card"})
+        self.assertEqual(st, 200)
+        out = json.loads(b)
+        self.assertEqual(out["state"], "collect")
+        self.assertIn("Ration Card", out["reply"])
+
 class LLMHook(unittest.TestCase):
     def test_prefill_validated_and_confirmed(self):
         fake = lambda text, lang, keys: {"age": "68", "applicant_name": "Lakshmi", "annual_income": "banana", "bogus": "1"}

@@ -82,6 +82,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = urlparse(self.path).path
+        if p == "/api/turn":
+            d = self._json()
+            sid = (d or {}).get("session_id")
+            text = (d or {}).get("text")
+            s = self._session(sid) if sid else None
+            if not s: return self._err(404, "unknown or expired session")
+            if not isinstance(text, str) or len(text) > 1000: return self._err(400, "text required (max 1000 chars)")
+            with LOCK: out = view(s, dm.handle(s, text))
+            return self._send(200, out)
         if p == "/api/session":
             d = self._json()
             if d is None or d.get("lang", "en") not in LANGS: return self._err(400, f"lang must be one of {LANGS}")

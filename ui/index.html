@@ -91,7 +91,7 @@ main {
   flex-direction: column;
 }
 
-/* 3D Glass Language Picker */
+/* Step 1: 3D Glass Language Picker */
 #pick {
   margin: auto 0;
   padding: 32px 8px;
@@ -99,9 +99,11 @@ main {
 }
 
 .pick-label {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  margin-bottom: 24px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--text-main);
+  margin-bottom: 26px;
+  letter-spacing: -0.01em;
 }
 
 .langs {
@@ -157,7 +159,7 @@ main {
   color: var(--text-dim);
 }
 
-/* 3D Chat Container & Bubbles */
+/* Step 2: 3D Chat Container & Bubbles */
 .chat {
   display: flex;
   flex-direction: column;
@@ -206,6 +208,76 @@ main {
     0 0 20px rgba(99, 102, 241, 0.22),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
   color: #FFFFFF;
+}
+
+/* Thinking Pulse Bubble */
+.msg.thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 22px;
+  min-height: 48px;
+}
+
+.msg.thinking .t-dot {
+  width: 7px;
+  height: 7px;
+  background: #A5B4FC;
+  border-radius: 50%;
+  animation: thinkPulse 1.2s infinite ease-in-out;
+}
+
+.msg.thinking .t-dot:nth-child(2) { animation-delay: 0.2s; }
+.msg.thinking .t-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes thinkPulse {
+  0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
+  40% { transform: scale(1.15); opacity: 1; }
+}
+
+/* 7 Quick-Select Service Pills */
+.services-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+  animation: fadeIn 0.3s ease;
+}
+
+.service-pill-btn {
+  background: rgba(30, 36, 56, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--text-main);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.service-pill-btn:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 14px var(--accent-indigo-glow);
+}
+
+.service-pill-btn:active {
+  transform: translateY(0);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Status & Warning Alerts */
@@ -343,7 +415,7 @@ details li {
 }
 
 /* =========================================================
-   BOTTOM FLOATING DOCK, PERSONA SELECTOR & WISPR FLOW MIC
+   BOTTOM FLOATING DOCK & PURE WISPR FLOW CAPSULE MIC
    ========================================================= */
 .bottom-dock {
   position: fixed;
@@ -387,65 +459,6 @@ details li {
   transform: translateY(8px);
 }
 
-/* Voice Persona Selector Pill (Located right above the mic pill, English only) */
-.bottom-persona-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.bottom-persona-wrap[hidden] {
-  display: none !important;
-}
-
-.persona-pill {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(14, 16, 21, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 
-    0 4px 14px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.persona-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 4px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.persona-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.persona-btn.active {
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.32) 0%, rgba(30, 36, 56, 0.65) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.55);
-  border-top: 1px solid rgba(165, 180, 252, 0.75);
-  color: #FFFFFF;
-  box-shadow: 
-    0 2px 8px rgba(99, 102, 241, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
 /* --- Pure Wispr Flow Capsule Mic --- */
 .capsule-mic {
   border-radius: 999px;
@@ -473,7 +486,7 @@ details li {
   height: 58px;
 }
 
-/* Pure Wispr Flow Idle Pill: Minimalist text-only centered button (no inner circle) */
+/* Pure Wispr Flow Idle Pill: Clean text-only centered button (no inner circle icon) */
 .capsule-idle {
   display: flex;
   align-items: center;
@@ -621,8 +634,12 @@ details li {
 <main>
   <!-- Step 1: Language Picker -->
   <section id="pick">
-    <p class="pick-label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
+    <p class="pick-label" id="pickLabel">Welcome! Please choose your language.</p>
     <div class="langs">
+      <button class="lang-btn" data-l="en">
+        <span class="lang-name">English</span>
+        <span class="lang-sub">English</span>
+      </button>
       <button class="lang-btn" data-l="kn">
         <span class="lang-name">ಕನ್ನಡ</span>
         <span class="lang-sub">Kannada</span>
@@ -634,10 +651,6 @@ details li {
       <button class="lang-btn" data-l="hi">
         <span class="lang-name">हिन्दी</span>
         <span class="lang-sub">Hindi</span>
-      </button>
-      <button class="lang-btn" data-l="en">
-        <span class="lang-name">English</span>
-        <span class="lang-sub">English</span>
       </button>
     </div>
   </section>
@@ -671,15 +684,6 @@ details li {
 <!-- Floating Wispr Capsule Dock -->
 <div class="bottom-dock" id="dock" hidden>
   <div class="live-preview empty" id="live"></div>
-
-  <!-- Voice Persona Selector (Right above mic pill; automatically shown only when English is active) -->
-  <div class="bottom-persona-wrap" id="bottomPersonaWrap">
-    <div class="persona-pill" id="personaPill" role="radiogroup" aria-label="Voice Persona">
-      <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true" title="J.A.R.V.I.S. (Calm British Male AI)">J.A.R.V.I.S.</button>
-      <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false" title="F.R.I.D.A.Y. (Crisp Irish/British Female AI)">F.R.I.D.A.Y.</button>
-      <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false" title="Standard Voice">Standard</button>
-    </div>
-  </div>
 
   <div class="capsule-mic is-idle" id="capsuleMic">
     <!-- Pure Wispr Flow Idle Floating Pill (Clean centered text only, no inner circle badge) -->
@@ -719,7 +723,9 @@ const L = {
     nohear: "Did not hear anything. Tap to speak again.",
     blocked: "Microphone permission is blocked in browser settings.",
     novoice: "No spoken voice installed for this language. Text reply is shown.",
-    sub: "Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted."
+    sub: "Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.",
+    welcome1: "Welcome! Please choose your language.",
+    welcome2: "You have selected English. How can I help you?"
   },
   hi: {
     rec: "hi-IN", tap: "बोलने के लिए दबाएँ", tapSend: "भेजने के लिए दबाएँ", listening: "सुन रहा हूँ…",
@@ -729,7 +735,9 @@ const L = {
     nohear: "कुछ सुनाई नहीं दिया। दोबारा बोलें।",
     blocked: "माइक की अनुमति बंद है। ब्राउज़र में अनुमति दें या टाइप करें।",
     novoice: "इस भाषा की आवाज़ डिवाइस में नहीं है। जवाब स्क्रीन पर दिख रहा है।",
-    sub: "अपनी भाषा में बोलिए। हम फॉर्म का मसौदा भरेंगे और बताएँगे क्या ले जाना है। कुछ भी जमा नहीं होता।"
+    sub: "अपनी भाषा में बोलिए। हम फॉर्म का मसौदा भरेंगे और बताएँगे क्या ले जाना है। कुछ भी जमा नहीं होता।",
+    welcome1: "स्वागत है! कृपया अपनी भाषा चुनें।",
+    welcome2: "आपने हिंदी चुनी है। मैं आपकी कैसे मदद कर सकता हूँ?"
   },
   kn: {
     rec: "kn-IN", tap: "ಮಾತನಾಡಲು ಒತ್ತಿ", tapSend: "ಕಳುಹಿಸಲು ಒತ್ತಿ", listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ…",
@@ -739,7 +747,9 @@ const L = {
     nohear: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     blocked: "ಮೈಕ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
     novoice: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲ. ಉತ್ತರ ಪರದೆಯಲ್ಲಿದೆ.",
-    sub: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ನಾವು ಫಾರ್ಮ್ ಕರಡು ತುಂಬುತ್ತೇವೆ ಮತ್ತು ಏನು ತರಬೇಕು ಹೇಳುತ್ತೇವೆ. ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ."
+    sub: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ನಾವು ಫಾರ್ಮ್ ಕರಡು ತುಂಬುತ್ತೇವೆ ಮತ್ತು ಏನು ತರಬೇಕು ಹೇಳುತ್ತೇವೆ. ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.",
+    welcome1: "ಸುಸ್ವಾಗತ! ದಯವಿಟ್ಟು ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    welcome2: "ನೀವು ಕನ್ನಡವನ್ನು ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಿ. ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?"
   },
   te: {
     rec: "te-IN", tap: "మాట్లాడటానికి నొక్కండి", tapSend: "పంపడానికి నొక్కండి", listening: "వింటున్నాను…",
@@ -749,24 +759,27 @@ const L = {
     nohear: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.",
     blocked: "మైక్ బ్లాక్ అయింది. బ్రౌజర్‌లో అనుమతించండి లేదా టైప్ చేయండి.",
     novoice: "ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు. సమాధానం తెరపై ఉంది.",
-    sub: "మీ భాషలో మాట్లాడండి. మేము ఫారం ముసాయిదా నింపుతాము, ఏమి తీసుకురావాలో చెబుతాము. ఏదీ సమర్పించబడదు."
+    sub: "మీ భాషలో మాట్లాడండి. మేము ఫారం ముసాయిదా నింపుతాము, ఏమి తీసుకురావాలో చెబుతాము. ఏదీ సమర్పించబడదు.",
+    welcome1: "స్వాగతం! దయచేసి మీ భాషను ఎంచుకోండి.",
+    welcome2: "మీరు తెలుగును ఎంచుకున్నారు. నేను మీకు ఎలా సహాయపడగలను?"
   }
 };
 
-const $ = id => document.getElementById(id);
+const SERVICES = [
+  { id: "farmer_scheme", text: "farmer schemes", label: { en: "🌾 Farmer Schemes", hi: "🌾 किसान योजनाएँ", kn: "🌾 ರೈತರ ಯೋಜನೆಗಳು", te: "🌾 రైతు పథకాలు" } },
+  { id: "scholarship", text: "scholarship", label: { en: "🎓 Scholarships", hi: "🎓 छात्रवृत्ति", kn: "🎓 ವಿದ್ಯಾರ್ಥಿವೇತನ", te: "🎓 స్కాలర్‌షిప్" } },
+  { id: "old_age_pension", text: "old age pension", label: { en: "👵 Old Age Pension/Home", hi: "👵 वृद्धावस्था पेंशन/वृद्धाश्रम", kn: "👵 ವೃದ್ಧಾಪ್ಯ ವೇತನ/ಆಶ್ರಮ", te: "👵 వృద్ధాప్య పెన్షన్/ఆశ్రమం" } },
+  { id: "aadhaar_card", text: "aadhaar card", label: { en: "🆔 Aadhaar Card", hi: "🆔 आधार कार्ड", kn: "🆔 ಆಧಾರ್ ಕಾರ್ಡ್", te: "🆔 ఆధార్ కార్డు" } },
+  { id: "gas_booking", text: "gas booking", label: { en: "⛽ Gas Booking", hi: "⛽ गैस बुकिंग", kn: "⛽ ಗ್ಯಾಸ್ ಬುಕಿಂಗ್", te: "⛽ గ్యాస్ బుకింగ్" } },
+  { id: "ration_card", text: "ration card", label: { en: "🍚 Ration Card", hi: "🍚 राशन कार्ड", kn: "🍚 ಪಡಿತರ ಚೀಟಿ", te: "🍚 రేషన్ కార్డు" } },
+  { id: "income_certificate", text: "income certificate", label: { en: "📜 Income Certificate", hi: "📜 आय प्रमाणपत्र", kn: "📜 ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ", te: "📜 ఆదాయ ధృవీకరణ పత్రం" } },
+];
 
-let initialPersona = "jarvis";
-try {
-  const saved = localStorage.getItem("companion_voice_persona");
-  if (saved && ["jarvis", "friday", "standard"].includes(saved)) {
-    initialPersona = saved;
-  }
-} catch(e) {}
+const $ = id => document.getElementById(id);
 
 const S = {
   sid: null,
   lang: "en",
-  persona: initialPersona,
   rec: null,
   isRecording: false,
   userWantsRecording: false,
@@ -784,26 +797,6 @@ const S = {
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const T = k => (L[S.lang] && L[S.lang][k]) || L.en[k];
-
-/* Persona Switcher */
-function setPersona(p) {
-  if (!["jarvis", "friday", "standard"].includes(p)) p = "jarvis";
-  S.persona = p;
-  try {
-    localStorage.setItem("companion_voice_persona", p);
-  } catch(e) {}
-
-  document.querySelectorAll(".persona-btn").forEach(btn => {
-    const isCur = btn.dataset.p === p;
-    btn.classList.toggle("active", isCur);
-    btn.setAttribute("aria-checked", isCur ? "true" : "false");
-  });
-
-  const statusEl = $("statusPersona");
-  if (statusEl) {
-    statusEl.textContent = p.toUpperCase();
-  }
-}
 
 async function api(path, opts){
   const r = await fetch(path, opts);
@@ -824,6 +817,44 @@ function addMsg(who, text){
   d.textContent = text;
   $("chat").appendChild(d);
   d.scrollIntoView({ block: "end", behavior: "smooth" });
+  return d;
+}
+
+function showThinking(){
+  removeThinking();
+  const d = document.createElement("div");
+  d.className = "msg bot thinking";
+  d.id = "thinkingBubble";
+  d.innerHTML = '<span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>';
+  $("chat").appendChild(d);
+  d.scrollIntoView({ block: "end", behavior: "smooth" });
+}
+
+function removeThinking(){
+  const el = $("thinkingBubble");
+  if (el) el.remove();
+}
+
+function renderServicePills(){
+  const existing = document.querySelector(".services-pills");
+  if (existing) existing.remove();
+
+  const wrap = document.createElement("div");
+  wrap.className = "services-pills";
+
+  SERVICES.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "service-pill-btn";
+    btn.textContent = item.label[S.lang] || item.label.en;
+    btn.onclick = () => {
+      sendText(item.text);
+    };
+    wrap.appendChild(btn);
+  });
+
+  $("chat").appendChild(wrap);
+  wrap.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 
 function warn(t){
@@ -840,12 +871,6 @@ function labels(){
   $("idleLabel").textContent = T("tap");
   document.documentElement.lang = S.lang;
 
-  // Show voice persona selector ONLY when English is active; automatically hide for te, kn, hi
-  const personaWrap = $("bottomPersonaWrap");
-  if (personaWrap) {
-    personaWrap.hidden = (S.lang !== "en");
-  }
-
   if (S.isRecording) {
     $("capsuleMic").classList.remove("is-idle");
     $("capsuleMic").classList.add("is-recording");
@@ -859,9 +884,7 @@ function labels(){
   }
 }
 
-/* ---------- Text to Speech (bot -> user) & Voice Personas ---------- */
-function speakable(t){ return t.replace(/\n- /g, ". ").replace(/\n+/g, ". "); }
-
+/* ---------- Text to Speech (Natural Voices + Chunked Audio, Zero Lag) ---------- */
 function loadVoices(){
   if (!("speechSynthesis" in window)) return;
   const list = speechSynthesis.getVoices() || [];
@@ -873,12 +896,11 @@ if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = loadVoices;
 }
 
-function findBestVoice(lang, persona){
+function findBestVoice(lang){
   loadVoices();
   const voices = S.voices.length ? S.voices : (("speechSynthesis" in window) ? (speechSynthesis.getVoices() || []) : []);
   if (!voices.length) return null;
 
-  // Regional languages: Kannada, Telugu, Hindi
   if (lang !== "en") {
     const code = (L[lang] && L[lang].rec) || lang;
     const prefix = code.slice(0, 2).toLowerCase();
@@ -887,56 +909,72 @@ function findBestVoice(lang, persona){
            null;
   }
 
-  // English Persona Selection
+  // English: Clearest natural assistant voice
   const enVoices = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith("en"));
   if (!enVoices.length) return voices[0] || null;
 
-  if (persona === "jarvis") {
-    // Best available British male voice
-    const priorities = ["google uk english male", "daniel", "arthur", "george", "oliver"];
-    for (const p of priorities) {
-      const match = enVoices.find(v => v.name.toLowerCase().includes(p));
-      if (match) return match;
-    }
-    const gbMale = enVoices.find(v => (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk")) && v.name.toLowerCase().includes("male"));
-    if (gbMale) return gbMale;
-    const gb = enVoices.find(v => v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk"));
-    if (gb) return gb;
-    const anyMale = enVoices.find(v => v.name.toLowerCase().includes("male") || v.name.toLowerCase().includes("guy") || v.name.toLowerCase().includes("david"));
-    if (anyMale) return anyMale;
-    return enVoices[0];
+  const priorities = [
+    "google uk english female", "sonia", "samantha", "zira", "libby", "hazel", "serena", "karen", "victoria"
+  ];
+  for (const p of priorities) {
+    const match = enVoices.find(v => v.name.toLowerCase().includes(p));
+    if (match) return match;
   }
+  const inFemale = enVoices.find(v => v.lang.toLowerCase().includes("in") && (v.name.toLowerCase().includes("female") || !v.name.toLowerCase().includes("male")));
+  if (inFemale) return inFemale;
+  const gbFemale = enVoices.find(v => (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk")) && (v.name.toLowerCase().includes("female") || !v.name.toLowerCase().includes("male")));
+  if (gbFemale) return gbFemale;
+  const anyFemale = enVoices.find(v => v.name.toLowerCase().includes("female"));
+  if (anyFemale) return anyFemale;
+  return enVoices[0];
+}
 
-  if (persona === "friday") {
-    // Best available Irish or British female voice
-    const priorities = ["moira", "google uk english female", "sonia", "libby", "hazel", "kate", "serena"];
-    for (const p of priorities) {
-      const match = enVoices.find(v => v.name.toLowerCase().includes(p));
-      if (match) return match;
+function speakChunks(text, lang){
+  stopSpeech();
+  if (!("speechSynthesis" in window)) return Promise.resolve();
+
+  const targetVoice = findBestVoice(lang);
+  const code = targetVoice ? targetVoice.lang : ((L[lang] && L[lang].rec) || "en-IN");
+
+  // Clean markdown bullet points and line breaks into natural pauses
+  const clean = text.replace(/\n- /g, ". ").replace(/\n+/g, ". ");
+  // Split on sentence terminators (. ! ? । \n)
+  const sentences = clean.split(/(?<=[.?!।])\s+/).map(s => s.trim()).filter(s => s.length > 0);
+  if (!sentences.length) return Promise.resolve();
+
+  return new Promise((resolve) => {
+    let index = 0;
+    function speakNext() {
+      if (index >= sentences.length) {
+        resolve();
+        return;
+      }
+      const sentence = sentences[index++];
+      const u = new SpeechSynthesisUtterance(sentence);
+      u.lang = code;
+      if (targetVoice) u.voice = targetVoice;
+      u.rate = 1.06;
+      u.pitch = 1.0;
+      u.onend = speakNext;
+      u.onerror = () => {
+        speakNext();
+      };
+      speechSynthesis.speak(u);
     }
-    const ie = enVoices.find(v => v.lang.toLowerCase().includes("ie") || v.name.toLowerCase().includes("irish"));
-    if (ie) return ie;
-    const gbFemale = enVoices.find(v => (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk")) && (v.name.toLowerCase().includes("female") || !v.name.toLowerCase().includes("male")));
-    if (gbFemale) return gbFemale;
-    const anyFemale = enVoices.find(v => v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("samantha") || v.name.toLowerCase().includes("victoria"));
-    if (anyFemale) return anyFemale;
-    return enVoices[0];
-  }
-
-  // Standard Persona: Neutral default English
-  const inVoice = enVoices.find(v => v.lang.replace("_", "-").toLowerCase() === "en-in");
-  return inVoice || enVoices[0];
+    speakNext();
+    setTimeout(resolve, 45000);
+  });
 }
 
 async function speak(text){
   stopSpeech();
-  const t = speakable(text);
+  const cleanText = text.replace(/\n- /g, ". ").replace(/\n+/g, ". ");
   if (S.srv.bhashini === "configured") {
     try {
       const r = await fetch(`/api/session/${S.sid}/speak`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: t })
+        body: JSON.stringify({ text: cleanText })
       });
       if (r.ok) {
         const url = URL.createObjectURL(await r.blob());
@@ -950,49 +988,7 @@ async function speak(text){
     } catch(e) {}
   }
 
-  if (!("speechSynthesis" in window)) return;
-
-  const targetVoice = findBestVoice(S.lang, S.persona);
-  const code = targetVoice ? targetVoice.lang : T("rec");
-
-  // Cadence and spoken intro tuning
-  let pitch = 1.0;
-  let rate = 0.95;
-  let intro = "";
-
-  if (S.lang === "en") {
-    if (S.persona === "jarvis") {
-      pitch = 0.88;
-      rate = 0.96;
-      intro = Math.random() < 0.5 ? "Right away. " : "Certainly. ";
-    } else if (S.persona === "friday") {
-      pitch = 1.08;
-      rate = 1.02;
-      intro = Math.random() < 0.5 ? "On it. " : "Got it. ";
-    } else {
-      pitch = 1.0;
-      rate = 1.0;
-      intro = "";
-    }
-  } else {
-    // Native regional languages: kn, te, hi (no English persona prefix)
-    pitch = 1.0;
-    rate = 0.95;
-    intro = "";
-  }
-
-  const spokenText = intro + t;
-
-  await new Promise(res => {
-    const u = new SpeechSynthesisUtterance(spokenText);
-    u.lang = code;
-    if (targetVoice) u.voice = targetVoice;
-    u.pitch = pitch;
-    u.rate = rate;
-    u.onend = u.onerror = res;
-    speechSynthesis.speak(u);
-    setTimeout(res, 60000);
-  });
+  await speakChunks(text, S.lang);
 }
 
 function stopSpeech(){
@@ -1000,8 +996,9 @@ function stopSpeech(){
   if (S.audio) { S.audio.pause(); S.audio = null; }
 }
 
-/* ---------- Conversation Flow ---------- */
+/* ---------- Conversation Flow & Two-Step Welcome ---------- */
 async function botSay(res){
+  removeThinking();
   addMsg("bot", res.reply);
   S.done = res.state === "done";
   $("dl").hidden = !S.done;
@@ -1014,15 +1011,18 @@ async function sendText(text){
   if (!text) return;
   addMsg("me", text);
   updateLivePreview("");
+  showThinking();
   try {
-    const reply = await post(`/api/session/${S.sid}/message`, { text });
+    const reply = await post(`/api/turn`, { session_id: S.sid, text });
     await botSay(reply);
   } catch(e) {
+    removeThinking();
     warn(e.message);
   }
 }
 
 async function begin(lang){
+  stopSpeech();
   S.lang = lang;
   labels();
   try {
@@ -1032,7 +1032,12 @@ async function begin(lang){
     $("talk").hidden = false;
     $("dock").hidden = false;
     labels();
-    await botSay(res);
+
+    // Step 2 Greeting: "You have selected <Language>. How can I help you?"
+    const greetingText = (L[lang] && L[lang].welcome2) || L.en.welcome2;
+    addMsg("bot", greetingText);
+    renderServicePills();
+    await speak(greetingText);
   } catch(e) {
     warn(e.message);
   }
@@ -1080,7 +1085,7 @@ function initSpeechRecognition(){
 
   rec.onerror = (e) => {
     if (e.error === "no-speech") {
-      // In continuous mode, silent pauses are normal
+      // Normal pause
     } else if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       warn(T("blocked"));
       cancelRecordingSession();
@@ -1136,7 +1141,6 @@ async function startDotsVisualizer(){
       if (!S.isRecording) return;
       analyser.getByteFrequencyData(dataArray);
 
-      // Distribute audio frequencies across the 10 dots
       const indices = [1, 2, 3, 4, 6, 8, 10, 12, 14, 16];
       dots.forEach((dot, i) => {
         const val = dataArray[indices[i]] || 0;
@@ -1218,7 +1222,6 @@ function cancelRecordingSession(){
 }
 
 function confirmAndSendRecording(){
-  // Never drop short words (like "job") even if isFinal hasn't fired yet
   const fullText = (S.accumulatedText + (S.interimText ? " " + S.interimText : "")).trim();
 
   S.userWantsRecording = false;
@@ -1247,10 +1250,6 @@ function showTyped(on){
 /* ---------- Event Wiring ---------- */
 document.querySelectorAll("#pick .lang-btn").forEach(b => {
   b.onclick = () => begin(b.dataset.l);
-});
-
-document.querySelectorAll(".persona-btn").forEach(b => {
-  b.onclick = () => setPersona(b.dataset.p);
 });
 
 // Idle pill tap -> start recording
@@ -1302,20 +1301,18 @@ $("restart").onclick = async () => {
   $("dock").hidden = true;
   $("pick").hidden = false;
   $("sub").textContent = L.en.sub;
+  speak(L.en.welcome1, "en");
 };
 
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 (async function init(){
-  setPersona(S.persona);
-
   const ul = $("status");
   const li = (k, v, id) => {
     const e = document.createElement("li");
     e.innerHTML = `<strong>${k}</strong>: <span ${id ? `id="${id}"` : ""}>${v}</span>`;
     ul.appendChild(e);
   };
-  li("Voice persona", S.persona.toUpperCase(), "statusPersona");
   li("Browser speech input", SR ? "available (continuous Web Speech API)" : "not supported in this browser");
   li("Browser spoken replies", ("speechSynthesis" in window) ? "available" : "not supported");
   try {
@@ -1326,6 +1323,11 @@ if ("speechSynthesis" in window) speechSynthesis.getVoices();
   } catch(e) {
     li("Server", "unreachable");
   }
+
+  // Step 1: Speak welcome prompt on load
+  setTimeout(() => {
+    speak(L.en.welcome1, "en");
+  }, 400);
 })();
 </script>
 </body>

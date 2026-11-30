@@ -1,21 +1,87 @@
 {
   "id": "income_certificate",
-  "title": {"en": "Income Certificate application", "hi": "आय प्रमाणपत्र आवेदन", "kn": "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಅರ್ಜಿ", "te": "ఆదాయ ధృవీకరణ పత్రం దరఖాస్తు"},
-  "keywords": ["income", "certificate", "आय", "आमदनी", "ಆದಾಯ", "ಪ್ರಮಾಣಪತ್ರ", "ఆదాయ", "ధృవీకరణ"],
-  "fields": ["applicant_name", "age", "occupation", "annual_income", "district", "purpose"],
+  "title": {
+    "en": "Income Certificate application",
+    "hi": "आय प्रमाणपत्र आवेदन",
+    "kn": "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಅರ್ಜಿ",
+    "te": "ఆదాయ ధృవీకరణ పత్రం దరఖాస్తు"
+  },
+  "keywords": [
+    "income",
+    "income certificate",
+    "certificate",
+    "आय",
+    "आय प्रमाणपत्र",
+    "आमदनी",
+    "ಆದಾಯ",
+    "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
+    "ಪ್ರಮಾಣಪತ್ರ",
+    "ఆదాయ",
+    "ఆదాయ ధృవీకరణ",
+    "ధృవీకరణ పత్రం"
+  ],
+  "fields": [
+    "applicant_name",
+    "age",
+    "occupation",
+    "annual_income",
+    "district",
+    "purpose"
+  ],
   "rules": [
-    {"field": "age", "op": ">=", "value": 18,
-     "reason": {"en": "Applicant should be an adult. For a minor, a parent should apply.",
-                "hi": "आवेदक वयस्क होना चाहिए। नाबालिग के लिए माता-पिता आवेदन करें।",
-                "kn": "ಅರ್ಜಿದಾರರು ವಯಸ್ಕರಾಗಿರಬೇಕು. ಅಪ್ರಾಪ್ತರಿಗೆ ಪೋಷಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬೇಕು.",
-                "te": "దరఖాస్తుదారు పెద్దవారై ఉండాలి. మైనర్ కోసం తల్లిదండ్రులు దరఖాస్తు చేయాలి."},
-     "source": "TODO: confirm with state e-governance (Nadakacheri / Seva Sindhu) rules"}
+    {
+      "field": "age",
+      "op": ">=",
+      "value": 18,
+      "reason": {
+        "en": "Applicant should be an adult. For a minor, a parent should apply.",
+        "hi": "आवेदक वयस्क होना चाहिए। नाबालिग के लिए माता-पिता आवेदन करें।",
+        "kn": "ಅರ್ಜಿದಾರರು ವಯಸ್ಕರಾಗಿರಬೇಕು. ಅಪ್ರಾಪ್ತರಿಗೆ ಪೋಷಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬೇಕು.",
+        "te": "దరఖాస్తుదారు పెద్దవారై ఉండాలి. మైనర్ కోసం తల్లిదండ్రులు దరఖాస్తు చేయాలి."
+      },
+      "source": "State e-governance (Nadakacheri / Seva Sindhu) rules"
+    }
   ],
   "checklist": {
-    "en": ["Aadhaar card", "Ration card", "Address proof", "Self-declaration of income", "Passport size photo"],
-    "hi": ["आधार कार्ड", "राशन कार्ड", "पते का प्रमाण", "आय का स्वघोषणा पत्र", "पासपोर्ट साइज़ फोटो"],
-    "kn": ["ಆಧಾರ್ ಕಾರ್ಡ್", "ಪಡಿತರ ಚೀಟಿ", "ವಿಳಾಸದ ಪುರಾವೆ", "ಆದಾಯದ ಸ್ವಯಂ ಘೋಷಣೆ", "ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ"],
-    "te": ["ఆధార్ కార్డు", "రేషన్ కార్డు", "చిరునామా రుజువు", "ఆదాయ స్వీయ ప్రకటన", "పాస్‌పోర్ట్ సైజు ఫోటో"]
+    "en": [
+      "Aadhaar card",
+      "Ration card",
+      "Salary slip / Income self-declaration",
+      "Address proof (Electricity bill / Water bill)",
+      "Passport size photo"
+    ],
+    "hi": [
+      "आधार कार्ड",
+      "राशन कार्ड",
+      "वेतन पर्ची / आय का स्व-घोषणा पत्र",
+      "पते का प्रमाण",
+      "पासपोर्ट साइज़ फोटो"
+    ],
+    "kn": [
+      "ಆಧಾರ್ ಕಾರ್ಡ್",
+      "ಪಡಿತರ ಚೀಟಿ",
+      "ವೇತನ ಚೀಟಿ / ಆದಾಯದ ಸ್ವಯಂ ಘೋಷಣೆ",
+      "ವಿಳಾಸದ ಪುರಾವೆ",
+      "ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ"
+    ],
+    "te": [
+      "ఆధార్ కార్డు",
+      "రేషన్ కార్డు",
+      "జీతం స్లిప్ / ఆదాయ స్వీయ ప్రకటన",
+      "చిరునామా రుజువు",
+      "పాస్‌పోర్ట్ సైజు ఫోటో"
+    ]
   },
-  "alternatives": {"en": [], "hi": [], "kn": [], "te": []}
+  "where_to_go": {
+    "en": "Nadakacheri / Atalji Janasnehi Kendra / Tahsildar Office / Grama One center.",
+    "hi": "नाडाकचेरी / अटलजी जनस्नेही केंद्र / तहसीलदार कार्यालय / ग्राम वन केंद्र।",
+    "kn": "ನಾಡಕಚೇರಿ / ಅಟಲ್ ಜಿ ಜನಸ್ನೇಹಿ ಕೇಂದ್ರ / ತಹಶೀಲ್ದಾರ್ ಕಚೇರಿ / ಗ್ರಾಮ ಒನ್ ಕೇಂದ್ರ.",
+    "te": "నాడకచేరి / అటల్ జీ జనస్నేహి కేంద్రం / తహశీల్దార్ కార్యాలయం / గ్రామ వన్ కేంద్రం."
+  },
+  "alternatives": {
+    "en": ["Caste & Income Certificate (RD number verification on Nadakacheri portal)"],
+    "hi": ["जाति एवं आय प्रमाणपत्र (नाडाकचेरी पोर्टल पर आरडी नंबर सत्यापन)"],
+    "kn": ["ಜಾತಿ ಮತ್ತು ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ (ನಾಡಕಚೇರಿ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಆರ್‌ಡಿ ಸಂಖ್ಯೆ ಪರಿಶೀಲನೆ)"],
+    "te": ["కుల మరియు ఆదాయ ధృవీకరణ పత్రం (నాడకచేరి పోర్టల్‌లో ఆర్‌డి సంఖ్య ధృవీకరణ)"]
+  }
 }

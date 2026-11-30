@@ -1,0 +1,129 @@
+{
+  "id": "farmer_scheme",
+  "title": {
+    "en": "Farmers & Krishi Welfare Schemes",
+    "hi": "किसान कल्याण एवं कृषि योजनाएँ",
+    "kn": "ರೈತರ ಕೃಷಿ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳು",
+    "te": "రైతు సంక్షేమ మరియు కృషి పథకాలు"
+  },
+  "keywords": [
+    "farmer",
+    "farmers",
+    "farming",
+    "agriculture",
+    "crop",
+    "kisan",
+    "krishi",
+    "pm kisan",
+    "fruits",
+    "pmfby",
+    "bele samikshe",
+    "किसान",
+    "कृषि",
+    "खेती",
+    "फसल",
+    "ರೈತ",
+    "ರೈತರು",
+    "ಕೃಷಿ",
+    "ಬೆಳೆ",
+    "రైతు",
+    "రైతులు",
+    "వ్యవసాయం",
+    "పంట"
+  ],
+  "fields": [
+    "applicant_name",
+    "age",
+    "land_acres",
+    "crop_season",
+    "district"
+  ],
+  "rules": [
+    {
+      "field": "age",
+      "op": ">=",
+      "value": 18,
+      "reason": {
+        "en": "Farmer must be at least 18 years old to be registered as an owner-cultivator under PM-KISAN and state agriculture schemes.",
+        "hi": "पीएम-किसान और राज्य कृषि योजनाओं के तहत पंजीकरण के लिए किसान की आयु कम से कम 18 वर्ष होनी चाहिए।",
+        "kn": "ಪಿಎಂ-ಕಿಸಾನ್ ಮತ್ತು ರಾಜ್ಯ ಕೃಷಿ ಯೋಜನೆಗಳಲ್ಲಿ ನೋಂದಾಯಿಸಲು ರೈತರಿಗೆ ಕನಿಷ್ಠ 18 ವರ್ಷ ವಯಸ್ಸಾಗಿರಬೇಕು.",
+        "te": "పీఎం-కిసాన్ మరియు రాష్ట్ర వ్యవసాయ పథకాలలో నమోదు కావడానికి రైతుకు కనీసం 18 సంవత్సరాల వయస్సు ఉండాలి."
+      },
+      "source": "PM-KISAN & Karnataka Agriculture Department operational guidelines"
+    },
+    {
+      "field": "land_acres",
+      "op": ">",
+      "value": 0,
+      "reason": {
+        "en": "Landholding must be greater than 0 acres to qualify for PM-KISAN, FRUITS ID, and PMFBY crop insurance.",
+        "hi": "पीएम-किसान, फ्रूट्स आईडी और पीएमएफबीवाई फसल बीमा के लिए कृषि भूमि 0 एकड़ से अधिक होनी चाहिए।",
+        "kn": "ಪಿಎಂ-ಕಿಸಾನ್, ಫ್ರೂಟ್ಸ್ ಐಡಿ ಮತ್ತು ಬೆಳೆ ವಿಮೆಗಾಗಿ ಕೃಷಿ ಭೂಮಿಯು 0 ಎಕರೆಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.",
+        "te": "పీఎం-కిసాన్, ఫ్రూట్స్ ఐడి మరియు పంట బీమా కోసం వ్యవసాయ భూమి 0 ఎకరాల కంటే ఎక్కువ ఉండాలి."
+      },
+      "source": "FRUITS (Farmer Registration & Unified Beneficiary Information System) Karnataka"
+    }
+  ],
+  "checklist": {
+    "en": [
+      "RTC / Pahani / Land record document (showing survey number and land in acres)",
+      "Aadhaar card (mandatorily linked to mobile number)",
+      "Bank passbook (Aadhaar-seeded NPCI active account for direct benefit transfer)",
+      "FRUITS Farmer ID Card / Registration Acknowledgement",
+      "Crop Sowing Certificate (Bele Samikshe app verification for current crop season)"
+    ],
+    "hi": [
+      "आरसीटीसी / खतौनी / भूमि रिकॉर्ड (सर्वे नंबर एवं रकबा दर्शाने वाला दस्तावेज)",
+      "आधार कार्ड (मोबाइल नंबर से लिंक)",
+      "बैंक पासबुक (डीबीटी के लिए आधार-सीडेड एनपीसीआई सक्रिय बैंक खाता)",
+      "फ्रूट्स (FRUITS) किसान आईडी कार्ड या पावती",
+      "फसल बुवाई प्रमाणपत्र (वर्तमान मौसम के लिए फसल सर्वेक्षण सत्यापन)"
+    ],
+    "kn": [
+      "ಆರ್‌ಟಿಸಿ / ಪಹಣಿ / ಜಮೀನು ಪತ್ರ (ಸರ್ವೆ ನಂಬರ್ ಮತ್ತು ವಿಸ್ತೀರ್ಣ ಹೊಂದಿರುವ ಪಹಣಿ)",
+      "ಆಧಾರ್ ಕಾರ್ಡ್ (ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಲಿಂಕ್ ಆಗಿರುವ)",
+      "ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ (ಡಿಬಿಟಿಗಾಗಿ ಆಧಾರ್ ಲಿಂಕ್ ಆದ ಎನ್‌ಪಿಸಿಐ ಸಕ್ರಿಯ ಖಾತೆ)",
+      "ಫ್ರೂಟ್ಸ್ (FRUITS) ರೈತ ಗುರುತಿನ ಚೀಟಿ / ನೋಂದಣಿ ರಶೀದಿ",
+      "ಬೆಳೆ ಸಮೀಕ್ಷೆ ದೃಢೀಕರಣ ಪತ್ರ (ಪ್ರಸ್ತುತ ಋತುವಿನ ಬೆಳೆ ಸಮೀಕ್ಷೆ ಆ್ಯಪ್ ಮೂಲಕ)"
+    ],
+    "te": [
+      "ఆర్‌టిసి / పహానీ / పట్టాదారు పాస్‌బుక్ (సర్వే నంబర్ మరియు విస్తీర్ణం వివరాలు)",
+      "ఆధార్ కార్డు (మొబైల్ నంబర్‌తో అనుసంధానం)",
+      "బ్యాంక్ పాస్‌బుక్ (డిబిటి కోసం ఆధార్-సీడెడ్ ఎన్‌పిసిఐ సక్రియ ఖాతా)",
+      "ఫ్రూట్స్ (FRUITS) రైతు ఐడి కార్డు / రసీదు",
+      "పంట సాగు ధృవీకరణ పత్రం (ప్రస్తుత సీజన్ పంట నమోదు)"
+    ]
+  },
+  "where_to_go": {
+    "en": "Raitha Samparka Kendra (RSK), Taluk Assistant Director of Agriculture Office, Grama One center, or Primary Agricultural Credit Society (PACS).",
+    "hi": "किसान संपर्क केंद्र (RSK), तालुक कृषि सहायक निदेशक कार्यालय, ग्राम वन केंद्र या प्राथमिक कृषि साख समिति (PACS)।",
+    "kn": "ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ (RSK), ತಾಲೂಕು ಕೃಷಿ ಇಲಾಖೆ ಸಹಾಯಕ ನಿರ್ದೇಶಕರ ಕಚೇರಿ, ಗ್ರಾಮ ಒನ್ ಕೇಂದ್ರ ಅಥವಾ ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ (PACS).",
+    "te": "రైతు సంపర్క కేంద్రం (RSK) / రైతు భరోసా కేంద్రం, వ్యవసాయ శాఖ కార్యాలయం, గ్రామ వన్ కేంద్రం లేదా ప్రాథಮಿಕ వ్యవసాయ సహకార సంఘం (PACS)."
+  },
+  "alternatives": {
+    "en": [
+      "PM-KISAN (Direct benefit transfer of Rs 6,000/year in 3 installments)",
+      "Pradhan Mantri Fasal Bima Yojana (PMFBY Crop Insurance against weather damage)",
+      "Kisan Credit Card (KCC - low interest short-term crop loans)",
+      "Subsidized Seeds, Micro-irrigation (Drip/Sprinkler 90% subsidy), and Fertilizers via RSK"
+    ],
+    "hi": [
+      "पीएम-किसान (सालाना 6,000 रुपये 3 किस्तों में सीधे बैंक खाते में)",
+      "प्रधानमंत्री फसल बीमा योजना (पीएमएफबीवाई - प्राकृतिक आपदाओं से सुरक्षा)",
+      "किसान क्रेडिट कार्ड (केसीसी - रियायती दर पर फसली ऋण)",
+      "सब्सिडी वाले बीज, ड्रिप/स्प्रिंकलर सिंचाई (90% सब्सिडी) एवं खाद"
+    ],
+    "kn": [
+      "ಪಿಎಂ-ಕಿಸಾನ್ (ವಾರ್ಷಿಕ 6,000 ರೂ. ನೇರ ನಗದು ವರ್ಗಾವಣೆ 3 ಕಂತುಗಳಲ್ಲಿ)",
+      "ಪ್ರಧಾನ ಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ (ಬೆಳೆ ಹಾನಿಗೆ ಸಮಗ್ರ ಬೆಳೆ ವಿಮೆ)",
+      "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ (ಕೆಸಿಸಿ - ರಿಯಾಯಿತಿ ದರದ ಬೆಳೆ ಸಾಲ)",
+      "ರಿಯಾಯಿತಿ ದರದ ಬಿತ್ತನೆ ಬೀಜಗಳು, ಹನಿ ನೀರಾವರಿ (ಶೇ. 90 ಸಹಾಯಧನ) ಮತ್ತು ರಸಗೊಬ್ಬರಗಳು"
+    ],
+    "te": [
+      "పీఎం-కిసాన్ (ఏటా రూ. 6,000 ప్రత్యక్ష నగదు బదిలీ 3 విడతల్లో)",
+      "ప్రధాన మంత్రి ఫసల్ బీమా యోజన (పంట నష్టానికి బీమా పరిహారం)",
+      "కిసాన్ క్రెడిట్ కార్డు (తక్కువ వడ్డీతో స్వల్పకాలిక పంట రుణాలు)",
+      "రాయితీ విత్తనాలు, బిందు సేద్యం (90% రాయితీ) మరియు ఎరువులు"
+    ]
+  }
+}
