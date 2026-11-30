@@ -1,0 +1,11 @@
+{"field": "age", "text": "I am 65 years old", "expected": 65}
+{"field": "age", "text": "मेरी उम्र ६५ साल है", "expected": 65}
+{"field": "age", "text": "ನನಗೆ ೬೫ ವರ್ಷ", "expected": 65}
+{"field": "age", "text": "నాకు 65 ఏళ్లు", "expected": 65}
+{"field": "annual_income", "text": "about 1.5 lakh", "expected": 150000}
+{"field": "annual_income", "text": "80 ಸಾವಿರ", "expected": 80000}
+{"field": "annual_income", "text": "2 लाख रुपये", "expected": 200000}
+{"field": "is_bpl", "text": "हाँ जी है", "expected": true}
+{"field": "is_bpl", "text": "ಇಲ್ಲ", "expected": false}
+{"field": "gender", "text": "మహిళ", "expected": "female"}
+{"field": "applicant_name", "text": "my name is Lakshmi Devi", "expected": "Lakshmi Devi"}

@@ -1,0 +1,96 @@
+{
+  "id": "ration_card",
+  "title": {
+    "en": "Ration Card (BPL) application",
+    "hi": "राशन कार्ड (बीपीएल) आवेदन",
+    "kn": "ಪಡಿತರ ಚೀಟಿ (ಬಿಪಿಎಲ್) ಅರ್ಜಿ",
+    "te": "రేషన్ కార్డు (బీపీఎల్) దరఖాస్తు"
+  },
+  "keywords": [
+    "ration",
+    "राशन",
+    "ಪಡಿತರ",
+    "ರೇಷನ್",
+    "రేషన్",
+    "బియ్యం కార్డు"
+  ],
+  "fields": [
+    "applicant_name",
+    "age",
+    "gender",
+    "household_size",
+    "annual_income",
+    "district",
+    "has_existing_ration_card"
+  ],
+  "rules": [
+    {
+      "field": "annual_income",
+      "op": "<=",
+      "value": 120000,
+      "reason": {
+        "en": "Family income must be within the limit (currently set at Rs 1,20,000 per year — verify the current state limit at the office).",
+        "hi": "पारिवारिक आय सीमा के भीतर होनी चाहिए (वर्तमान सीमा 1,20,000 रु. सालाना — कार्यालय में वर्तमान राज्य सीमा की पुष्टि करें)।",
+        "kn": "ಕುಟುಂಬದ ಆದಾಯ ಮಿತಿಯೊಳಗೆ ಇರಬೇಕು (ಪ್ರಸ್ತುತ ಮಿತಿ ವಾರ್ಷಿಕ 1,20,000 ರೂ. — ಕಚೇರಿಯಲ್ಲಿ ಪ್ರಸ್ತುತ ರಾಜ್ಯ ಮಿತಿ ಪರಿಶೀಲಿಸಿ).",
+        "te": "కుటుంబ ఆదాయం పరిమితిలో ఉండాలి (ప్రస్తుత పరిమితి సంవత్సరానికి రూ. 1,20,000 — కార్యాలయంలో ప్రస్తుత రాష్ట్ర పరిమితిని సరిచూడండి)."
+      },
+      "source": "TODO: cite official Karnataka Food & Civil Supplies BPL criteria and set threshold"
+    },
+    {
+      "field": "has_existing_ration_card",
+      "op": "==",
+      "value": false,
+      "reason": {
+        "en": "A family should not already hold a ration card.",
+        "hi": "परिवार के पास पहले से राशन कार्ड नहीं होना चाहिए।",
+        "kn": "ಕುಟುಂಬದ ಬಳಿ ಈಗಾಗಲೇ ಪಡಿತರ ಚೀಟಿ ಇರಬಾರದು.",
+        "te": "కుటుంబానికి ఇప్పటికే రేషన్ కార్డు ఉండకూడదు."
+      },
+      "source": "TODO: cite official scheme text"
+    }
+  ],
+  "checklist": {
+    "en": [
+      "Aadhaar card of all family members",
+      "Address proof",
+      "Passport size photos",
+      "Income proof / income certificate",
+      "Bank passbook"
+    ],
+    "hi": [
+      "परिवार के सभी सदस्यों का आधार कार्ड",
+      "पते का प्रमाण",
+      "पासपोर्ट साइज़ फोटो",
+      "आय प्रमाण / आय प्रमाणपत्र",
+      "बैंक पासबुक"
+    ],
+    "kn": [
+      "ಕುಟುಂಬದ ಎಲ್ಲ ಸದಸ್ಯರ ಆಧಾರ್ ಕಾರ್ಡ್",
+      "ವಿಳಾಸದ ಪುರಾವೆ",
+      "ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ",
+      "ಆದಾಯ ಪುರಾವೆ / ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
+      "ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್"
+    ],
+    "te": [
+      "కుటుంబ సభ్యులందరి ఆధార్ కార్డు",
+      "చిరునామా రుజువు",
+      "పాస్‌పోర్ట్ సైజు ఫోటోలు",
+      "ఆదాయ రుజువు / ఆదాయ ధృవీకరణ పత్రం",
+      "బ్యాంక్ పాస్‌బుక్"
+    ]
+  },
+  "alternatives": {
+    "en": [
+      "Income certificate (needed as proof)"
+    ],
+    "hi": [
+      "आय प्रमाणपत्र (प्रमाण के लिए ज़रूरी)"
+    ],
+    "kn": [
+      "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ (ಪುರಾವೆಗೆ ಬೇಕು)"
+    ],
+    "te": [
+      "ఆదాయ ధృవీకరణ పత్రం (రుజువుగా అవసరం)"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# Local:   docker compose up --build            -> http://localhost:8000   (no .env or keys needed)
+# Public:  set DOMAIN in .env, then
+#          docker compose --profile public up -d --build   -> https://$DOMAIN  (Caddy gets a TLS cert automatically)
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      SESSION_TTL_MINUTES: "${SESSION_TTL_MINUTES:-30}"
+      BHASHINI_USER_ID: "${BHASHINI_USER_ID:-}"
+      BHASHINI_ULCA_API_KEY: "${BHASHINI_ULCA_API_KEY:-}"
+      BHASHINI_CONFIG_URL: "${BHASHINI_CONFIG_URL:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-claude-haiku-5-5}"
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:                       # HTTPS reverse proxy; the browser only allows the microphone on https:// or localhost
+    image: caddy:2
+    profiles: ["public"]
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

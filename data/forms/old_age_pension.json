@@ -1,0 +1,27 @@
+{
+  "id": "old_age_pension",
+  "title": {"en": "Old Age Pension application", "hi": "वृद्धावस्था पेंशन आवेदन", "kn": "ವೃದ್ಧಾಪ್ಯ ವೇತನ ಅರ್ಜಿ", "te": "వృద్ధాప్య పెన్షన్ దరఖాస్తు"},
+  "keywords": ["pension", "old age", "पेंशन", "पेन्शन", "वृद्ध", "ಪಿಂಚಣಿ", "ವೃದ್ಧಾಪ್ಯ", "ವೇತನ", "పెన్షన్", "పింఛన్", "వృద్ధాప్య"],
+  "fields": ["applicant_name", "age", "gender", "annual_income", "is_bpl", "district"],
+  "rules": [
+    {"field": "age", "op": ">=", "value": 60,
+     "reason": {"en": "Applicant must be 60 years or older.",
+                "hi": "आवेदक की उम्र 60 वर्ष या अधिक होनी चाहिए।",
+                "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು 60 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ಇರಬೇಕು.",
+                "te": "దరఖాస్తుదారు వయస్సు 60 సంవత్సరాలు లేదా ఎక్కువ ఉండాలి."},
+     "source": "TODO: cite NSAP IGNOAPS guidelines and state scheme text"},
+    {"field": "is_bpl", "op": "==", "value": true,
+     "reason": {"en": "The family should be below the poverty line (BPL).",
+                "hi": "परिवार गरीबी रेखा से नीचे (बीपीएल) होना चाहिए।",
+                "kn": "ಕುಟುಂಬ ಬಡತನ ರೇಖೆಗಿಂತ ಕೆಳಗೆ (ಬಿಪಿಎಲ್) ಇರಬೇಕು.",
+                "te": "కుటుంబం దారిద్య్రరేఖ దిగువన (బీపీఎల్) ఉండాలి."},
+     "source": "TODO: cite official scheme text"}
+  ],
+  "checklist": {
+    "en": ["Age proof (Aadhaar / school certificate / birth certificate)", "BPL ration card", "Bank passbook", "Passport size photo", "Address proof"],
+    "hi": ["आयु प्रमाण (आधार / स्कूल प्रमाणपत्र / जन्म प्रमाणपत्र)", "बीपीएल राशन कार्ड", "बैंक पासबुक", "पासपोर्ट साइज़ फोटो", "पते का प्रमाण"],
+    "kn": ["ವಯಸ್ಸಿನ ಪುರಾವೆ (ಆಧಾರ್ / ಶಾಲಾ ಪ್ರಮಾಣಪತ್ರ / ಜನನ ಪ್ರಮಾಣಪತ್ರ)", "ಬಿಪಿಎಲ್ ಪಡಿತರ ಚೀಟಿ", "ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್", "ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ", "ವಿಳಾಸದ ಪುರಾವೆ"],
+    "te": ["వయస్సు రుజువు (ఆధార్ / స్కూల్ సర్టిఫికేట్ / జనన ధృవీకరణ)", "బీపీఎల్ రేషన్ కార్డు", "బ్యాంక్ పాస్‌బుక్", "పాస్‌పోర్ట్ సైజు ఫోటో", "చిరునామా రుజువు"]
+  },
+  "alternatives": {"en": ["Ration card (BPL) if you do not have one yet"], "hi": ["बीपीएल राशन कार्ड, यदि अभी नहीं है"], "kn": ["ಬಿಪಿಎಲ್ ಪಡಿತರ ಚೀಟಿ, ಇನ್ನೂ ಇಲ್ಲದಿದ್ದರೆ"], "te": ["బీపీఎల్ రేషన్ కార్డు, ఇంకా లేకపోతే"]}
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperwork Companion – speak, we fill the form</title>
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#1f2a24;--muted:#5b6660;--accent:#1d6b4f;--accent-ink:#fff;--warn:#9a4a00;--line:#e3dccb;--bot:#eef5f0;--me:#fdf0d5}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#eef2ef;--muted:#a3b0a8;--accent:#4cc08f;--accent-ink:#0b1510;--warn:#f0b36a;--line:#2d3832;--bot:#22302a;--me:#3a3322}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Telugu","Noto Sans Devanagari",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px}
+.langs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+button{font:inherit;cursor:pointer;border-radius:16px;border:2px solid var(--accent);background:var(--card);color:var(--ink);padding:16px;min-height:60px}
+button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{padding:12px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;max-width:92%}
+.bot{background:var(--bot);align-self:flex-start;border:1px solid var(--line)}
+.me{background:var(--me);align-self:flex-end;border:1px solid var(--line)}
+.live{color:var(--muted);font-style:italic;min-height:1.5em;text-align:center}
+#mic{display:block;margin:12px auto;width:156px;height:156px;border-radius:50%;font-size:3.2rem;padding:0}
+#mic.on{animation:pulse 1.2s infinite;background:var(--warn);border-color:var(--warn);color:#fff}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.label{text-align:center;font-weight:600;margin:0 0 8px}
+.row{display:flex;gap:8px;margin-top:8px}
+input[type=text]{flex:1;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.tools button{min-height:48px;padding:10px 16px;font-size:1rem}
+.warn{color:var(--warn);text-align:center;margin:8px 0}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:.9rem}
+details li{margin:4px 0}
+.k{font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>📝 Paperwork Companion</h1>
+  <p class="sub" id="sub">Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.</p>
+
+  <section id="pick">
+    <p class="label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
+    <div class="langs">
+      <button data-l="kn">ಕನ್ನಡ</button><button data-l="te">తెలుగు</button>
+      <button data-l="hi">हिन्दी</button><button data-l="en">English</button>
+    </div>
+  </section>
+
+  <section id="talk" hidden>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <p class="live" id="live"></p>
+    <p class="warn" id="warn" hidden></p>
+    <button id="mic" class="primary" aria-label="Speak">🎤</button>
+    <p class="label" id="miclabel"></p>
+    <form class="row" id="typed" hidden><input type="text" id="txt" autocomplete="off" aria-label="Type your answer"><button class="primary" id="send">Send</button></form>
+    <div class="tools">
+      <button id="toggleType"></button>
+      <button id="dl" hidden></button>
+      <button id="restart"></button>
+    </div>
+    <label class="tools"><input type="checkbox" id="auto" checked> <span id="autolabel"></span></label>
+  </section>
+
+  <details id="statusbox"><summary>Voice &amp; service status</summary><ul id="status"></ul></details>
+</main>
+
+<script>
+"use strict";
+const L = {
+  en:{rec:"en-IN",tap:"Tap and speak",listening:"Listening… tap to stop",type:"Type instead",send:"Send",dl:"Download draft PDF",restart:"Start over (delete my data)",auto:"Listen automatically after each reply",nosr:"Voice input is not supported in this browser. Please use Chrome or Edge, or type.",nohear:"I did not hear anything. Tap the microphone and try again.",blocked:"Microphone is blocked. Allow it in the browser address bar, or type.",novoice:"No spoken voice installed for this language on this device. Reply is shown on screen.",sub:"Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted."},
+  hi:{rec:"hi-IN",tap:"बोलने के लिए दबाएँ",listening:"सुन रहा हूँ… रोकने के लिए दबाएँ",type:"टाइप करें",send:"भेजें",dl:"ड्राफ्ट पीडीएफ़ डाउनलोड करें",restart:"फिर से शुरू करें (मेरा डेटा हटाएँ)",auto:"हर जवाब के बाद अपने आप सुनें",nosr:"इस ब्राउज़र में आवाज़ इनपुट नहीं है। Chrome या Edge इस्तेमाल करें, या टाइप करें।",nohear:"कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।",blocked:"माइक बंद है। ब्राउज़र में अनुमति दें, या टाइप करें।",novoice:"इस भाषा की आवाज़ इस डिवाइस में नहीं है। जवाब स्क्रीन पर दिख रहा है।",sub:"अपनी भाषा में बोलिए। हम फॉर्म का मसौदा भरेंगे और बताएँगे क्या ले जाना है। कुछ भी जमा नहीं होता।"},
+  kn:{rec:"kn-IN",tap:"ಮಾತನಾಡಲು ಒತ್ತಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಒತ್ತಿ",type:"ಟೈಪ್ ಮಾಡಿ",send:"ಕಳುಹಿಸಿ",dl:"ಕರಡು ಪಿಡಿಎಫ್ ಡೌನ್‌ಲೋಡ್",restart:"ಮತ್ತೆ ಶುರು ಮಾಡಿ (ನನ್ನ ಡೇಟಾ ಅಳಿಸಿ)",auto:"ಪ್ರತಿ ಉತ್ತರದ ನಂತರ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕೇಳಿ",nosr:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಇಲ್ಲ. Chrome ಅಥವಾ Edge ಬಳಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",nohear:"ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮತ್ತೆ ಹೇಳಿ.",blocked:"ಮೈಕ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",novoice:"ಈ ಭಾಷೆಯ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲ. ಉತ್ತರ ಪರದೆಯಲ್ಲಿ ಕಾಣುತ್ತದೆ.",sub:"ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ನಾವು ಫಾರ್ಮ್ ಕರಡು ತುಂಬುತ್ತೇವೆ ಮತ್ತು ಏನು ತರಬೇಕು ಹೇಳುತ್ತೇವೆ. ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ."},
+  te:{rec:"te-IN",tap:"మాట్లాడటానికి నొక్కండి",listening:"వింటున్నాను… ఆపడానికి నొక్కండి",type:"టైప్ చేయండి",send:"పంపండి",dl:"ముసాయిదా పీడీఎఫ్ డౌన్‌లోడ్",restart:"మళ్ళీ మొదలుపెట్టండి (నా డేటాను తొలగించండి)",auto:"ప్రతి సమాధానం తర్వాత ఆటోమేటిక్‌గా వినండి",nosr:"ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ లేదు. Chrome లేదా Edge వాడండి, లేదా టైప్ చేయండి.",nohear:"ఏమీ వినిపించలేదు. మైక్ నొక్కి మళ్ళీ చెప్పండి.",blocked:"మైక్ బ్లాక్ అయింది. బ్రౌజర్‌లో అనుమతించండి, లేదా టైప్ చేయండి.",novoice:"ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు. సమాధానం తెరపై కనిపిస్తుంది.",sub:"మీ భాషలో మాట్లాడండి. మేము ఫారం ముసాయిదా నింపుతాము, ఏమి తీసుకురావాలో చెబుతాము. ఏదీ సమర్పించబడదు."}
+};
+const $ = id => document.getElementById(id);
+const S = {sid:null, lang:"en", rec:null, listening:false, srv:{}, mr:null, done:false, audio:null};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const T = k => L[S.lang][k];
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const j = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
+  if(!r.ok) throw Object.assign(new Error(j?.error || r.statusText), {status:r.status});
+  return j ?? r;
+}
+const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+
+function addMsg(who, text){
+  const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
+  $("chat").appendChild(d); d.scrollIntoView({block:"end", behavior:"smooth"});
+}
+function warn(t){ $("warn").hidden = !t; $("warn").textContent = t || ""; }
+function labels(){
+  $("miclabel").textContent = S.listening ? T("listening") : T("tap");
+  $("toggleType").textContent = "⌨️ " + T("type"); $("send").textContent = T("send");
+  $("dl").textContent = "⬇️ " + T("dl"); $("restart").textContent = "🔄 " + T("restart");
+  $("autolabel").textContent = T("auto"); $("sub").textContent = T("sub");
+  document.documentElement.lang = S.lang; $("mic").classList.toggle("on", S.listening);
+}
+
+/* ---------- speaking (bot -> user) ---------- */
+function speakable(t){ return t.replace(/\n- /g, ". ").replace(/\n+/g, ". "); }
+async function speak(text){
+  stopSpeech();
+  const t = speakable(text);
+  if(S.srv.bhashini === "configured"){
+    try{
+      const r = await fetch(`/api/session/${S.sid}/speak`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:t})});
+      if(r.ok){ const url = URL.createObjectURL(await r.blob()); S.audio = new Audio(url);
+        await new Promise(res => { S.audio.onended = S.audio.onerror = res; S.audio.play().catch(res); }); return; }
+    }catch(e){}
+  }
+  if(!("speechSynthesis" in window)) return;
+  const code = T("rec");
+  const voices = speechSynthesis.getVoices();
+  if(voices.length && !voices.some(v => v.lang.replace("_","-").toLowerCase().startsWith(code.slice(0,2).toLowerCase()))){ warn(T("novoice")); return; }
+  await new Promise(res => { const u = new SpeechSynthesisUtterance(t); u.lang = code; u.rate = 0.95;
+    u.onend = u.onerror = res; speechSynthesis.speak(u); setTimeout(res, 60000); });
+}
+function stopSpeech(){ try{speechSynthesis.cancel()}catch(e){} if(S.audio){S.audio.pause(); S.audio=null;} }
+
+/* ---------- conversation ---------- */
+async function botSay(res){
+  addMsg("bot", res.reply);
+  S.done = res.state === "done";
+  $("dl").hidden = !S.done;
+  if(res.needs_human) warn(res.reply.split("\n").pop());
+  await speak(res.reply);
+  if(!S.done && $("auto").checked && !S.listening) listen();
+}
+async function sendText(text){
+  text = (text||"").trim(); if(!text) return;
+  addMsg("me", text); $("live").textContent = "";
+  try{ await botSay(await post(`/api/session/${S.sid}/message`, {text})); }
+  catch(e){ warn(e.message); }
+}
+async function begin(lang){
+  S.lang = lang; labels();
+  try{ const res = await post("/api/session", {lang}); S.sid = res.session_id;
+    $("pick").hidden = true; $("talk").hidden = false; labels(); await botSay(res); }
+  catch(e){ warn(e.message); }
+}
+
+/* ---------- listening (user -> bot) ---------- */
+function showTyped(on){ $("typed").hidden = !on; if(on) $("txt").focus(); }
+function listen(){
+  warn(""); stopSpeech();
+  if(S.listening){ stopListen(); return; }
+  if(SR) return listenBrowser();
+  if(S.srv.bhashini === "configured" && navigator.mediaDevices && window.MediaRecorder) return listenRecorder();
+  warn(T("nosr")); showTyped(true);
+}
+function stopListen(){ try{S.rec && S.rec.stop()}catch(e){} try{S.mr && S.mr.state !== "inactive" && S.mr.stop()}catch(e){} }
+
+function listenBrowser(){
+  const rec = new SR(); S.rec = rec; rec.lang = T("rec"); rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let finalText = "";
+  rec.onstart = () => { S.listening = true; labels(); };
+  rec.onresult = e => { let interim = "";
+    for(const r of e.results){ if(r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
+    $("live").textContent = finalText + interim; };
+  rec.onerror = e => {
+    if(e.error === "no-speech") { warn(T("nohear")); showTyped(true); }
+    else if(e.error === "not-allowed" || e.error === "service-not-allowed") { warn(T("blocked")); showTyped(true); }
+    else { warn(T("nosr")); showTyped(true); }
+  };
+  rec.onend = () => { S.listening = false; labels(); if(finalText.trim()) sendText(finalText); };
+  try{ rec.start(); }catch(e){ showTyped(true); }
+}
+
+async function listenRecorder(){       // Bhashini ASR path (needs server key)
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks = []; const mr = new MediaRecorder(stream); S.mr = mr;
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstart = () => { S.listening = true; labels(); setTimeout(() => mr.state !== "inactive" && mr.stop(), 12000); };
+    mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); S.listening = false; labels();
+      try{ const wav = await toWav16k(new Blob(chunks));
+        $("live").textContent = "…";
+        const res = await api(`/api/session/${S.sid}/audio`, {method:"POST", headers:{"Content-Type":"audio/wav"}, body:wav});
+        addMsg("me", res.heard); $("live").textContent = ""; await botSay(res);
+      }catch(e){ $("live").textContent = ""; warn(e.message); showTyped(true); } };
+    mr.start();
+  }catch(e){ warn(T("blocked")); showTyped(true); }
+}
+async function toWav16k(blob){
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + pcm.length * 2)); const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0,"RIFF"); out.setUint32(4, 36 + pcm.length*2, true); w(8,"WAVEfmt "); out.setUint32(16,16,true); out.setUint16(20,1,true); out.setUint16(22,1,true);
+  out.setUint32(24,16000,true); out.setUint32(28,32000,true); out.setUint16(32,2,true); out.setUint16(34,16,true); w(36,"data"); out.setUint32(40, pcm.length*2, true);
+  pcm.forEach((v, i) => out.setInt16(44 + i*2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return new Blob([out], {type:"audio/wav"});
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("#pick button").forEach(b => b.onclick = () => begin(b.dataset.l));
+$("mic").onclick = listen;
+$("toggleType").onclick = () => showTyped($("typed").hidden);
+$("typed").onsubmit = e => { e.preventDefault(); const v = $("txt").value; $("txt").value = ""; sendText(v); };
+$("dl").onclick = () => { location.href = `/api/session/${S.sid}/draft.pdf`; };
+$("restart").onclick = async () => {
+  stopListen(); stopSpeech();
+  try{ await fetch(`/api/session/${S.sid}`, {method:"DELETE"}); }catch(e){}
+  S.sid = null; $("chat").innerHTML = ""; $("live").textContent = ""; warn(""); $("dl").hidden = true;
+  $("talk").hidden = true; $("pick").hidden = false; $("sub").textContent = L.en.sub;
+};
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+(async function init(){
+  const ul = $("status"); const li = (k, v) => { const e = document.createElement("li"); e.innerHTML = `<span class="k"></span>: <span class="v"></span>`;
+    e.firstChild.textContent = k; e.lastChild.textContent = v; ul.appendChild(e); };
+  li("Browser speech input", SR ? "available" : "not supported in this browser (typed input still works)");
+  li("Browser spoken replies", ("speechSynthesis" in window) ? "available" : "not supported");
+  try{ S.srv = await api("/api/status");
+    li("Bhashini speech (optional)", S.srv.bhashini); li("LLM understanding (optional)", S.srv.llm);
+    li("Sessions", "in memory only, deleted after " + S.srv.session_ttl_minutes + " min or on 'Start over'");
+  }catch(e){ li("Server", "unreachable"); }
+})();
+</script>
+</body>
+</html>

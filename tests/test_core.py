@@ -1,0 +1,68 @@
+import unittest, sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from app.extraction import parse_int, parse_bool, parse_choice, parse_text
+from app.dialogue import DialogueManager
+from app.pdf_gen import build_draft_pdf
+
+class Extraction(unittest.TestCase):
+    def test_ints(self):
+        self.assertEqual(parse_int("I am 65 years old"), 65)
+        self.assertEqual(parse_int("मेरी उम्र ६५ साल है"), 65)
+        self.assertEqual(parse_int("ನನಗೆ ೬೫ ವರ್ಷ"), 65)
+        self.assertEqual(parse_int("sixty five"), 65)
+        self.assertEqual(parse_int("1.5 lakh"), 150000)
+        self.assertEqual(parse_int("दो लाख"), None)      # spoken Hindi number words: known gap (ASR usually emits digits)
+        self.assertEqual(parse_int("2 लाख"), 200000)
+        self.assertEqual(parse_int("80 ಸಾವಿರ"), 80000)
+        self.assertEqual(parse_int("50 వేలు"), 50000)
+        self.assertEqual(parse_int("150", 0, 120), None)   # out of range -> re-ask
+    def test_bool_choice_text(self):
+        self.assertTrue(parse_bool("हाँ जी")); self.assertFalse(parse_bool("ಇಲ್ಲ"))
+        self.assertTrue(parse_bool("అవును")); self.assertIsNone(parse_bool("maybe"))
+        self.assertEqual(parse_choice("मैं महिला हूँ", ["male", "female"]), "female")
+        self.assertEqual(parse_text("my name is Lakshmi Devi"), "Lakshmi Devi")
+
+def run(dm, lang, utterances):
+    s, _ = dm.start(lang); out = None
+    for u in utterances: out = dm.handle(s, u)
+    return s, out
+
+class Flows(unittest.TestCase):
+    def setUp(self): self.dm = DialogueManager()
+    def test_pension_eligible_english(self):
+        s, out = run(self.dm, "en", ["I want old age pension", "Lakshmi Devi", "68", "female", "40000", "yes", "Ballari", "yes"])
+        self.assertEqual(s.state, "done"); self.assertTrue(s.result["eligible"]); self.assertIn("NOT been submitted", out)
+    def test_pension_too_young_hindi(self):
+        s, out = run(self.dm, "hi", ["मुझे पेंशन चाहिए", "राम कुमार", "५५", "पुरुष", "30000", "हाँ", "बेल्लारी", "हाँ"])
+        self.assertFalse(s.result["eligible"]); self.assertIn("60", out)
+    def test_ration_kannada(self):
+        s, out = run(self.dm, "kn", ["ಪಡಿತರ ಚೀಟಿ ಬೇಕು", "ಲಕ್ಷ್ಮಿ", "೪೫", "ಮಹಿಳೆ", "5", "೧ ಲಕ್ಷ", "ಬಳ್ಳಾರಿ", "ಇಲ್ಲ", "ಹೌದು"])
+        self.assertEqual(s.answers["annual_income"], 100000); self.assertTrue(s.result["eligible"])
+    def test_income_cert_telugu(self):
+        s, out = run(self.dm, "te", ["ఆదాయ ధృవీకరణ పత్రం కావాలి", "రాము", "30", "రైతు", "60 వేలు", "అనంతపురం", "స్కాలర్‌షిప్", "అవును"])
+        self.assertEqual(s.state, "done"); self.assertEqual(s.answers["annual_income"], 60000)
+    def test_correction(self):
+        s, _ = run(self.dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari"])
+        self.assertEqual(s.state, "confirm")
+        self.dm.handle(s, "change age"); self.assertEqual(s.state, "correct")
+        self.dm.handle(s, "58"); self.assertEqual(s.answers["age"], 58); self.assertEqual(s.state, "confirm")
+        self.dm.handle(s, "yes"); self.assertFalse(s.result["eligible"])
+    def test_low_confidence_reask_and_human_flag(self):
+        s, _ = run(self.dm, "en", ["pension", "Sita"])
+        out = self.dm.handle(s, "mumble"); self.assertIn("did not catch", out)
+        out = self.dm.handle(s, "blah"); self.assertTrue(s.needs_human); self.assertEqual(s.state, "collect")
+    def test_unroutable(self):
+        s, out = run(self.dm, "en", ["what is the weather"]); self.assertEqual(s.state, "route")
+
+class PDF(unittest.TestCase):
+    def test_pdf(self):
+        dm = DialogueManager()
+        s, _ = run(dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari", "yes"])
+        pdf = build_draft_pdf(dm.forms[s.form_id], s.answers, s.result, "en")
+        out_path = pathlib.Path(__file__).resolve().parent.parent / "outputs" / "sample_draft.pdf"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        self.assertTrue(pdf.startswith(b"%PDF")); out_path.write_bytes(pdf)
+        from pypdf import PdfReader; import io
+        txt = PdfReader(io.BytesIO(pdf)).pages[0].extract_text(); self.assertIn("DRAFT", txt); self.assertIn("Sita", txt)
+
+if __name__ == "__main__": unittest.main()

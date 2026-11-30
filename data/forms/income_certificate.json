@@ -1,0 +1,21 @@
+{
+  "id": "income_certificate",
+  "title": {"en": "Income Certificate application", "hi": "आय प्रमाणपत्र आवेदन", "kn": "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಅರ್ಜಿ", "te": "ఆదాయ ధృవీకరణ పత్రం దరఖాస్తు"},
+  "keywords": ["income", "certificate", "आय", "आमदनी", "ಆದಾಯ", "ಪ್ರಮಾಣಪತ್ರ", "ఆదాయ", "ధృవీకరణ"],
+  "fields": ["applicant_name", "age", "occupation", "annual_income", "district", "purpose"],
+  "rules": [
+    {"field": "age", "op": ">=", "value": 18,
+     "reason": {"en": "Applicant should be an adult. For a minor, a parent should apply.",
+                "hi": "आवेदक वयस्क होना चाहिए। नाबालिग के लिए माता-पिता आवेदन करें।",
+                "kn": "ಅರ್ಜಿದಾರರು ವಯಸ್ಕರಾಗಿರಬೇಕು. ಅಪ್ರಾಪ್ತರಿಗೆ ಪೋಷಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬೇಕು.",
+                "te": "దరఖాస్తుదారు పెద్దవారై ఉండాలి. మైనర్ కోసం తల్లిదండ్రులు దరఖాస్తు చేయాలి."},
+     "source": "TODO: confirm with state e-governance (Nadakacheri / Seva Sindhu) rules"}
+  ],
+  "checklist": {
+    "en": ["Aadhaar card", "Ration card", "Address proof", "Self-declaration of income", "Passport size photo"],
+    "hi": ["आधार कार्ड", "राशन कार्ड", "पते का प्रमाण", "आय का स्वघोषणा पत्र", "पासपोर्ट साइज़ फोटो"],
+    "kn": ["ಆಧಾರ್ ಕಾರ್ಡ್", "ಪಡಿತರ ಚೀಟಿ", "ವಿಳಾಸದ ಪುರಾವೆ", "ಆದಾಯದ ಸ್ವಯಂ ಘೋಷಣೆ", "ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ"],
+    "te": ["ఆధార్ కార్డు", "రేషన్ కార్డు", "చిరునామా రుజువు", "ఆదాయ స్వీయ ప్రకటన", "పాస్‌పోర్ట్ సైజు ఫోటో"]
+  },
+  "alternatives": {"en": [], "hi": [], "kn": [], "te": []}
+}
