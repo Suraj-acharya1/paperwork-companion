@@ -4,9 +4,62 @@ import uuid
 from dataclasses import dataclass, field
 from .i18n import FIELDS, t, UI
 from .eligibility import load_forms, evaluate
-from .extraction import parse_field, parse_bool, normalize_digits
+from .extraction import parse_field, parse_bool, normalize_digits, normalize_text
 
 MAX_RETRIES = 2   # after this many failed attempts, offer the human-help path
+
+GREETING_WORDS = {
+    "hi", "hello", "hey", "namaste", "namaskar", "namaskara", "pranam", "greetings",
+    "नमस्ते", "नमस्कार", "प्रणाम", "हेलो", "हाय",
+    "ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರಗಳು", "ಹಲೋ", "ಹಾಯ್",
+    "నమస్కారం", "నమస్తే", "హలో", "హాయ్"
+}
+
+GREETING_PHRASES = [
+    "good morning", "good afternoon", "good evening", "शुभ प्रभात", "ಶುಭೋದಯ", "శుభోదయం"
+]
+
+OFFICE_WORDS = {
+    "office", "address", "csc", "nadakacheri", "taluk", "tahsildar", "bapuji", "location",
+    "कार्यालय", "दफ्तर", "पता",
+    "ಕಚೇರಿ", "ವಿಳಾಸ", "ನಾಡಕಚೇರಿ",
+    "కార్యాలయం", "చిరునామా", "నాడకచేరి"
+}
+
+OFFICE_PHRASES = [
+    "where to go", "where do i go", "where should i go", "where to submit", "where can i submit",
+    "where is the office", "grama one", "gram one",
+    "कहाँ जाना", "कहाँ जाएं", "कहाँ जमा", "कहा जाना", "कहा जाए",
+    "ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು", "ಗ್ರಾಮ ಒನ್", "ಎಲ್ಲಿಗೆ ಹೋಗಲಿ", "ಎಲ್ಲಿ ಸಲ್ಲಿಸಬೇಕು",
+    "ఎక్కడికి వెళ్ళాలి", "గ్రామ వన్", "ఎక్కడ సమర్పించాలి"
+]
+
+SCHEME_WORDS = {
+    "scholarship", "scholarships", "ssp", "vidyasiri", "epass", "nsp",
+    "छात्रवृत्ति", "छात्रवृति", "स्कॉलरशिप",
+    "ವಿದ್ಯಾರ್ಥಿವೇತನ", "ಸ್ಕಾಲರ್‌ಶಿಪ್", "ಸ್ಕಾಲರ್ಶಿಪ್",
+    "స్కాలర్‌షిప్", "స్కాలర్షిప్", "విద్యార్థివేతనం"
+}
+
+SCHEME_PHRASES = [
+    "post matric", "pre matric", "fee concession", "fee reimbursement", "ವಿದ್ಯಾರ್ಥಿ ವೇತನ", "ఫీజు రీయింబర్స్"
+]
+
+def detect_opening_intent(text: str) -> str | None:
+    norm = normalize_text(text)
+    if not norm:
+        return None
+    words = set(norm.split())
+    # Scheme intent (scholarship/SSP/etc.)
+    if any(k in words for k in SCHEME_WORDS) or any(p in norm for p in SCHEME_PHRASES):
+        return "other_scheme"
+    # Office / address / location intent
+    if any(k in words for k in OFFICE_WORDS) or any(p in norm for p in OFFICE_PHRASES):
+        return "office_info"
+    # Greeting intent
+    if any(k in words for k in GREETING_WORDS) or any(p in norm for p in GREETING_PHRASES):
+        return "greeting_response"
+    return None
 
 @dataclass
 class Session:
@@ -19,6 +72,7 @@ class Session:
     retries: int = 0
     result: dict | None = None
     needs_human: bool = False
+    last_intent: str | None = None
 
 class DialogueManager:
     def __init__(self, extractor=None):
@@ -106,12 +160,28 @@ class DialogueManager:
 
     def handle(self, s: Session, text: str) -> str:
         text = (text or "").strip()
-        if s.state == "route":
+        if s.state in ("route", "select_form"):
+            # If user previously asked about a scheme like scholarship/SSP and was offered Income Certificate
+            if s.last_intent == "other_scheme":
+                yn = parse_bool(text)
+                if yn is True:
+                    fid = "income_certificate"
+                    s.form_id, s.state, s.retries, s.last_intent = fid, "collect", 0, None
+                    self._prefill(s, text)
+                    return t("got_it_form", s.lang, form=self.forms[fid]["title"][s.lang]) + "\n" + self._ask(s)
+                elif yn is False:
+                    s.last_intent = None
+                    return t("welcome", s.lang)
+
             fid = self.route(text)
             if not fid:
+                intent = detect_opening_intent(text)
+                if intent:
+                    s.last_intent = intent
+                    return t(intent, s.lang)
                 s.retries += 1
                 return t("route_fail", s.lang) + (" " + t("help_human", s.lang) if s.retries >= MAX_RETRIES and self._flag(s) else "")
-            s.form_id, s.state, s.retries = fid, "collect", 0
+            s.form_id, s.state, s.retries, s.last_intent = fid, "collect", 0, None
             self._prefill(s, text)
             return t("got_it_form", s.lang, form=self.forms[fid]["title"][s.lang]) + "\n" + self._ask(s)
 

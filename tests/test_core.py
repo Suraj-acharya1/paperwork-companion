@@ -119,6 +119,66 @@ class Flows(unittest.TestCase):
         out = self.dm.handle(s, "Job.")
         self.assertEqual(s.answers["purpose"], "job")
         self.assertEqual(s.state, "confirm")
+    def test_opening_greetings(self):
+        # English greeting
+        s, _ = self.dm.start("en")
+        out = self.dm.handle(s, "Hello!")
+        self.assertIn("Welcome to Paperwork Companion", out)
+        self.assertEqual(s.state, "route")
+
+        out = self.dm.handle(s, "hi")
+        self.assertIn("Welcome to Paperwork Companion", out)
+        self.assertEqual(s.state, "route")
+
+        # Hindi greeting
+        s_hi, _ = self.dm.start("hi")
+        out_hi = self.dm.handle(s_hi, "नमस्ते")
+        self.assertIn("स्वागत", out_hi)
+        self.assertEqual(s_hi.state, "route")
+
+        # Kannada greeting
+        s_kn, _ = self.dm.start("kn")
+        out_kn = self.dm.handle(s_kn, "ನಮಸ್ಕಾರ")
+        self.assertIn("ಸುಸ್ವಾಗತ", out_kn)
+        self.assertEqual(s_kn.state, "route")
+
+        # Telugu greeting
+        s_te, _ = self.dm.start("te")
+        out_te = self.dm.handle(s_te, "నమస్కారం")
+        self.assertIn("స్వాగతం", out_te)
+        self.assertEqual(s_te.state, "route")
+
+    def test_opening_office_questions(self):
+        s, _ = self.dm.start("en")
+        out = self.dm.handle(s, "where is the office?")
+        self.assertIn("Common Service Centre", out)
+        self.assertIn("Nadakacheri", out)
+        self.assertEqual(s.state, "route")
+
+        out2 = self.dm.handle(s, "csc address")
+        self.assertIn("Common Service Centre", out2)
+        self.assertEqual(s.state, "route")
+
+        # Kannada office question
+        s_kn, _ = self.dm.start("kn")
+        out_kn = self.dm.handle(s_kn, "ನಾಡಕಚೇರಿ ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು")
+        self.assertIn("ನಾಡಕಚೇರಿ", out_kn)
+        self.assertEqual(s_kn.state, "route")
+
+    def test_opening_other_schemes_and_transition(self):
+        s, _ = self.dm.start("en")
+        out = self.dm.handle(s, "Can I get a scholarship?")
+        self.assertIn("scholarships like SSP", out)
+        self.assertIn("Income Certificate", out)
+        self.assertEqual(s.state, "route")
+
+        # User confirms they want Income Certificate
+        out_yn = self.dm.handle(s, "Yes please.")
+        self.assertEqual(s.state, "collect")
+        self.assertEqual(s.form_id, "income_certificate")
+        self.assertIn("Income Certificate", out_yn)
+        self.assertEqual(s.pending, "applicant_name")
+
     def test_correction(self):
         s, _ = run(self.dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari"])
         self.assertEqual(s.state, "confirm")
