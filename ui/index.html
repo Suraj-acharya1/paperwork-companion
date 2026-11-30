@@ -2,227 +2,998 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paperwork Companion – speak, we fill the form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paperwork Companion – Voice-First Assistant</title>
 <style>
-:root{--bg:#faf6ee;--card:#fff;--ink:#1f2a24;--muted:#5b6660;--accent:#1d6b4f;--accent-ink:#fff;--warn:#9a4a00;--line:#e3dccb;--bot:#eef5f0;--me:#fdf0d5}
-@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#eef2ef;--muted:#a3b0a8;--accent:#4cc08f;--accent-ink:#0b1510;--warn:#f0b36a;--line:#2d3832;--bot:#22302a;--me:#3a3322}}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Telugu","Noto Sans Devanagari",sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
-h1{font-size:1.5rem;margin:8px 0 2px}
-.sub{color:var(--muted);margin:0 0 16px}
-.langs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
-button{font:inherit;cursor:pointer;border-radius:16px;border:2px solid var(--accent);background:var(--card);color:var(--ink);padding:16px;min-height:60px}
-button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
-button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
-.msg{padding:12px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;max-width:92%}
-.bot{background:var(--bot);align-self:flex-start;border:1px solid var(--line)}
-.me{background:var(--me);align-self:flex-end;border:1px solid var(--line)}
-.live{color:var(--muted);font-style:italic;min-height:1.5em;text-align:center}
-#mic{display:block;margin:12px auto;width:156px;height:156px;border-radius:50%;font-size:3.2rem;padding:0}
-#mic.on{animation:pulse 1.2s infinite;background:var(--warn);border-color:var(--warn);color:#fff}
-@keyframes pulse{50%{transform:scale(1.07)}}
-@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
-.label{text-align:center;font-weight:600;margin:0 0 8px}
-.row{display:flex;gap:8px;margin-top:8px}
-input[type=text]{flex:1;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
-.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
-.tools button{min-height:48px;padding:10px 16px;font-size:1rem}
-.warn{color:var(--warn);text-align:center;margin:8px 0}
-details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:.9rem}
-details li{margin:4px 0}
-.k{font-weight:600}
-[hidden]{display:none!important}
+:root {
+  --bg: #090c0a;
+  --bg-card: #141916;
+  --bg-card-hover: #1c231f;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(76, 192, 143, 0.4);
+  --text-main: #f0f4f1;
+  --text-muted: #8b9991;
+  --text-dim: #546059;
+  --accent: #3dd68c;
+  --accent-glow: rgba(61, 214, 140, 0.25);
+  --accent-ink: #05140b;
+  --recording: #ff5c5c;
+  --recording-glow: rgba(255, 92, 92, 0.28);
+  --bot-bubble: #171f1a;
+  --bot-border: rgba(61, 214, 140, 0.12);
+  --user-bubble: #222d26;
+  --user-border: rgba(255, 255, 255, 0.1);
+  --warn: #f0ad4e;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 20px 20px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: rgba(9, 12, 10, 0.85);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sub {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 4px 0 0;
+}
+
+main {
+  flex: 1;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 170px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Language Selection View */
+#pick {
+  margin: auto 0;
+  padding: 32px 8px;
+  text-align: center;
+}
+
+.pick-label {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.langs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.lang-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 20px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+.lang-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+}
+
+.lang-btn:active {
+  transform: translateY(0);
+}
+
+.lang-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.lang-sub {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Chat container */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 8px 0;
+}
+
+.msg {
+  padding: 14px 18px;
+  border-radius: 20px;
+  max-width: 88%;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bot {
+  align-self: flex-start;
+  background: var(--bot-bubble);
+  border: 1px solid var(--bot-border);
+  color: var(--text-main);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.me {
+  align-self: flex-end;
+  background: var(--user-bubble);
+  border: 1px solid var(--user-border);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.warn {
+  background: rgba(240, 173, 78, 0.1);
+  border: 1px solid rgba(240, 173, 78, 0.25);
+  color: var(--warn);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  text-align: center;
+  margin: 8px 0;
+}
+
+/* Secondary controls */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.btn-highlight {
+  background: rgba(61, 214, 140, 0.12);
+  border-color: rgba(61, 214, 140, 0.3);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-highlight:hover {
+  background: rgba(61, 214, 140, 0.2);
+  border-color: var(--accent);
+}
+
+/* Typed form overlay */
+.typed-form {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 6px;
+  background: var(--bg-card);
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+
+.typed-form input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.typed-form button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* Details collapsible */
+details {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+summary {
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+details ul {
+  padding-left: 20px;
+  margin: 10px 0;
+}
+
+details li {
+  margin: 4px 0;
+}
+
+/* ========================================================
+   Wispr Flow Floating Bottom Dock & Waveform Pill
+   ======================================================== */
+.bottom-dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, rgba(9, 12, 10, 0.95) 60%, rgba(9, 12, 10, 0));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.bottom-dock > * {
+  pointer-events: auto;
+}
+
+/* Live transcript toast floating above pill */
+.live-preview {
+  max-width: 480px;
+  width: 90%;
+  margin-bottom: 8px;
+  padding: 8px 16px;
+  background: rgba(20, 25, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: center;
+  backdrop-filter: blur(10px);
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.live-preview.empty {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+}
+
+/* Curved Pill Button */
+.wispr-pill {
+  width: min(340px, 92vw);
+  height: 62px;
+  border-radius: 999px;
+  background: rgba(22, 28, 25, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 18px 6px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--text-main);
+}
+
+.wispr-pill:hover {
+  border-color: rgba(61, 214, 140, 0.35);
+  background: rgba(26, 34, 30, 0.94);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+}
+
+.wispr-pill:active {
+  transform: translateY(0);
+}
+
+.wispr-pill .pill-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.wispr-pill .pill-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: all 0.25s ease;
+}
+
+.wispr-pill .pill-title {
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+
+.wispr-pill .pill-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Waveform container inside pill */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  height: 28px;
+  padding: 0 4px;
+}
+
+.wave-bar {
+  width: 3px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--text-dim);
+  transition: height 0.08s ease, background 0.2s ease;
+}
+
+/* Recording State */
+.wispr-pill.recording {
+  background: rgba(35, 18, 18, 0.92);
+  border-color: rgba(255, 92, 92, 0.45);
+  box-shadow: 0 8px 32px rgba(255, 92, 92, 0.2), 0 0 24px var(--recording-glow);
+}
+
+.wispr-pill.recording .pill-icon-wrap {
+  background: var(--recording);
+  color: #fff;
+  animation: pulse-icon 1.5s infinite;
+}
+
+.wispr-pill.recording .pill-title {
+  color: #ff8e8e;
+}
+
+.wispr-pill.recording .wave-bar {
+  background: var(--recording);
+}
+
+@keyframes pulse-icon {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* CSS fallback animation when Web Audio API isn't supplying real heights */
+.wispr-pill.recording.css-anim .wave-bar:nth-child(1) { animation: wave 0.8s infinite 0.1s ease-in-out; }
+.wispr-pill.recording.css-anim .wave-bar:nth-child(2) { animation: wave 0.8s infinite 0.3s ease-in-out; }
+.wispr-pill.recording.css-anim .wave-bar:nth-child(3) { animation: wave 0.8s infinite 0.5s ease-in-out; }
+.wispr-pill.recording.css-anim .wave-bar:nth-child(4) { animation: wave 0.8s infinite 0.2s ease-in-out; }
+.wispr-pill.recording.css-anim .wave-bar:nth-child(5) { animation: wave 0.8s infinite 0.4s ease-in-out; }
+
+@keyframes wave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<main>
-  <h1>📝 Paperwork Companion</h1>
-  <p class="sub" id="sub">Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.</p>
 
+<header>
+  <h1><span>📝</span> Paperwork Companion</h1>
+  <p class="sub" id="sub">Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.</p>
+</header>
+
+<main>
+  <!-- Step 1: Language Picker -->
   <section id="pick">
-    <p class="label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
+    <p class="pick-label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
     <div class="langs">
-      <button data-l="kn">ಕನ್ನಡ</button><button data-l="te">తెలుగు</button>
-      <button data-l="hi">हिन्दी</button><button data-l="en">English</button>
+      <button class="lang-btn" data-l="kn">
+        <span class="lang-name">ಕನ್ನಡ</span>
+        <span class="lang-sub">Kannada</span>
+      </button>
+      <button class="lang-btn" data-l="te">
+        <span class="lang-name">తెలుగు</span>
+        <span class="lang-sub">Telugu</span>
+      </button>
+      <button class="lang-btn" data-l="hi">
+        <span class="lang-name">हिन्दी</span>
+        <span class="lang-sub">Hindi</span>
+      </button>
+      <button class="lang-btn" data-l="en">
+        <span class="lang-name">English</span>
+        <span class="lang-sub">English</span>
+      </button>
     </div>
   </section>
 
+  <!-- Step 2: Dialogue Conversation View -->
   <section id="talk" hidden>
     <div class="chat" id="chat" aria-live="polite"></div>
-    <p class="live" id="live"></p>
+
     <p class="warn" id="warn" hidden></p>
-    <button id="mic" class="primary" aria-label="Speak">🎤</button>
-    <p class="label" id="miclabel"></p>
-    <form class="row" id="typed" hidden><input type="text" id="txt" autocomplete="off" aria-label="Type your answer"><button class="primary" id="send">Send</button></form>
-    <div class="tools">
-      <button id="toggleType"></button>
-      <button id="dl" hidden></button>
-      <button id="restart"></button>
+
+    <!-- Optional Typed Input Overlay -->
+    <form class="typed-form" id="typed" hidden>
+      <input type="text" id="txt" autocomplete="off" aria-label="Type your answer" placeholder="Type your answer...">
+      <button type="submit" id="send">Send</button>
+    </form>
+
+    <!-- Secondary Helper Actions -->
+    <div class="action-bar">
+      <button type="button" class="btn-secondary" id="toggleType">⌨️ Type instead</button>
+      <button type="button" class="btn-secondary btn-highlight" id="dl" hidden>⬇️ Download draft PDF</button>
+      <button type="button" class="btn-secondary" id="restart">🔄 Start over (delete my data)</button>
     </div>
-    <label class="tools"><input type="checkbox" id="auto" checked> <span id="autolabel"></span></label>
   </section>
 
-  <details id="statusbox"><summary>Voice &amp; service status</summary><ul id="status"></ul></details>
+  <details id="statusbox">
+    <summary>Voice &amp; service status</summary>
+    <ul id="status"></ul>
+  </details>
 </main>
+
+<!-- Floating Wispr Flow Dock -->
+<div class="bottom-dock" id="dock" hidden>
+  <div class="live-preview empty" id="live"></div>
+
+  <div class="wispr-pill" id="wisprPill" role="button" tabindex="0" aria-label="Voice input pill">
+    <div class="pill-left">
+      <div class="pill-icon-wrap" id="pillIcon">🎤</div>
+      <div>
+        <div class="pill-title" id="pillTitle">Tap to speak</div>
+        <div class="pill-sub" id="pillSub">Continuous speech</div>
+      </div>
+    </div>
+    <div class="waveform" id="waveform">
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
+
 const L = {
-  en:{rec:"en-IN",tap:"Tap and speak",listening:"Listening… tap to stop",type:"Type instead",send:"Send",dl:"Download draft PDF",restart:"Start over (delete my data)",auto:"Listen automatically after each reply",nosr:"Voice input is not supported in this browser. Please use Chrome or Edge, or type.",nohear:"I did not hear anything. Tap the microphone and try again.",blocked:"Microphone is blocked. Allow it in the browser address bar, or type.",novoice:"No spoken voice installed for this language on this device. Reply is shown on screen.",sub:"Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted."},
-  hi:{rec:"hi-IN",tap:"बोलने के लिए दबाएँ",listening:"सुन रहा हूँ… रोकने के लिए दबाएँ",type:"टाइप करें",send:"भेजें",dl:"ड्राफ्ट पीडीएफ़ डाउनलोड करें",restart:"फिर से शुरू करें (मेरा डेटा हटाएँ)",auto:"हर जवाब के बाद अपने आप सुनें",nosr:"इस ब्राउज़र में आवाज़ इनपुट नहीं है। Chrome या Edge इस्तेमाल करें, या टाइप करें।",nohear:"कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।",blocked:"माइक बंद है। ब्राउज़र में अनुमति दें, या टाइप करें।",novoice:"इस भाषा की आवाज़ इस डिवाइस में नहीं है। जवाब स्क्रीन पर दिख रहा है।",sub:"अपनी भाषा में बोलिए। हम फॉर्म का मसौदा भरेंगे और बताएँगे क्या ले जाना है। कुछ भी जमा नहीं होता।"},
-  kn:{rec:"kn-IN",tap:"ಮಾತನಾಡಲು ಒತ್ತಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಒತ್ತಿ",type:"ಟೈಪ್ ಮಾಡಿ",send:"ಕಳುಹಿಸಿ",dl:"ಕರಡು ಪಿಡಿಎಫ್ ಡೌನ್‌ಲೋಡ್",restart:"ಮತ್ತೆ ಶುರು ಮಾಡಿ (ನನ್ನ ಡೇಟಾ ಅಳಿಸಿ)",auto:"ಪ್ರತಿ ಉತ್ತರದ ನಂತರ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕೇಳಿ",nosr:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಇಲ್ಲ. Chrome ಅಥವಾ Edge ಬಳಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",nohear:"ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮತ್ತೆ ಹೇಳಿ.",blocked:"ಮೈಕ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",novoice:"ಈ ಭಾಷೆಯ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲ. ಉತ್ತರ ಪರದೆಯಲ್ಲಿ ಕಾಣುತ್ತದೆ.",sub:"ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ನಾವು ಫಾರ್ಮ್ ಕರಡು ತುಂಬುತ್ತೇವೆ ಮತ್ತು ಏನು ತರಬೇಕು ಹೇಳುತ್ತೇವೆ. ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ."},
-  te:{rec:"te-IN",tap:"మాట్లాడటానికి నొక్కండి",listening:"వింటున్నాను… ఆపడానికి నొక్కండి",type:"టైప్ చేయండి",send:"పంపండి",dl:"ముసాయిదా పీడీఎఫ్ డౌన్‌లోడ్",restart:"మళ్ళీ మొదలుపెట్టండి (నా డేటాను తొలగించండి)",auto:"ప్రతి సమాధానం తర్వాత ఆటోమేటిక్‌గా వినండి",nosr:"ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ లేదు. Chrome లేదా Edge వాడండి, లేదా టైప్ చేయండి.",nohear:"ఏమీ వినిపించలేదు. మైక్ నొక్కి మళ్ళీ చెప్పండి.",blocked:"మైక్ బ్లాక్ అయింది. బ్రౌజర్‌లో అనుమతించండి, లేదా టైప్ చేయండి.",novoice:"ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు. సమాధానం తెరపై కనిపిస్తుంది.",sub:"మీ భాషలో మాట్లాడండి. మేము ఫారం ముసాయిదా నింపుతాము, ఏమి తీసుకురావాలో చెబుతాము. ఏదీ సమర్పించబడదు."}
+  en: {
+    rec: "en-IN", tap: "Tap to speak", tapSend: "Tap to send", listening: "Listening…",
+    type: "Type instead", send: "Send", dl: "Download draft PDF",
+    restart: "Start over (delete my data)", auto: "Continuous listening",
+    nosr: "Voice input is not supported in this browser. Please use Chrome/Edge or type.",
+    nohear: "Did not hear anything. Tap to speak again.",
+    blocked: "Microphone permission is blocked in browser settings.",
+    novoice: "No spoken voice installed for this language. Text reply is shown.",
+    sub: "Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted."
+  },
+  hi: {
+    rec: "hi-IN", tap: "बोलने के लिए दबाएँ", tapSend: "भेजने के लिए दबाएँ", listening: "सुन रहा हूँ…",
+    type: "टाइप करें", send: "भेजें", dl: "ड्राफ्ट पीडीएफ़ डाउनलोड करें",
+    restart: "फिर से शुरू करें (मेरा डेटा हटाएँ)", auto: "लगातार सुनना",
+    nosr: "इस ब्राउज़र में आवाज़ इनपुट नहीं है। Chrome या Edge इस्तेमाल करें या टाइप करें।",
+    nohear: "कुछ सुनाई नहीं दिया। दोबारा बोलें।",
+    blocked: "माइक की अनुमति बंद है। ब्राउज़र में अनुमति दें या टाइप करें।",
+    novoice: "इस भाषा की आवाज़ डिवाइस में नहीं है। जवाब स्क्रीन पर दिख रहा है।",
+    sub: "अपनी भाषा में बोलिए। हम फॉर्म का मसौदा भरेंगे और बताएँगे क्या ले जाना है। कुछ भी जमा नहीं होता।"
+  },
+  kn: {
+    rec: "kn-IN", tap: "ಮಾತನಾಡಲು ಒತ್ತಿ", tapSend: "ಕಳುಹಿಸಲು ಒತ್ತಿ", listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ…",
+    type: "ಟೈಪ್ ಮಾಡಿ", send: "ಕಳುಹಿಸಿ", dl: "ಕರಡು ಪಿಡಿಎಫ್ ಡೌನ್‌ಲೋಡ್",
+    restart: "ಮತ್ತೆ ಶುರು ಮಾಡಿ (ನನ್ನ ಡೇಟಾ ಅಳಿಸಿ)", auto: "ನಿರಂತರ ಆಲಿಸುವಿಕೆ",
+    nosr: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಇಲ್ಲ. Chrome ಅಥವಾ Edge ಬಳಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    nohear: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    blocked: "ಮೈಕ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    novoice: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲ. ಉತ್ತರ ಪರದೆಯಲ್ಲಿದೆ.",
+    sub: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ನಾವು ಫಾರ್ಮ್ ಕರಡು ತುಂಬುತ್ತೇವೆ ಮತ್ತು ಏನು ತರಬೇಕು ಹೇಳುತ್ತೇವೆ. ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ."
+  },
+  te: {
+    rec: "te-IN", tap: "మాట్లాడటానికి నొక్కండి", tapSend: "పంపడానికి నొక్కండి", listening: "వింటున్నాను…",
+    type: "టైప్ చేయండి", send: "పంపండి", dl: "ముసాయిదా పీడీఎఫ్ డౌన్‌లోడ్",
+    restart: "మళ్ళీ మొదలుపెట్టండి (నా డేటాను తొలగించండి)", auto: "నిరంతర వినికిడి",
+    nosr: "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ లేదు. Chrome లేదా Edge వాడండి లేదా టైప్ చేయండి.",
+    nohear: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.",
+    blocked: "మైక్ బ్లాక్ అయింది. బ్రౌజర్‌లో అనుమతించండి లేదా టైప్ చేయండి.",
+    novoice: "ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు. సమాధానం తెరపై ఉంది.",
+    sub: "మీ భాషలో మాట్లాడండి. మేము ఫారం ముసాయిదా నింపుతాము, ఏమి తీసుకురావాలో చెబుతాము. ఏదీ సమర్పించబడదు."
+  }
 };
+
 const $ = id => document.getElementById(id);
-const S = {sid:null, lang:"en", rec:null, listening:false, srv:{}, mr:null, done:false, audio:null};
+const S = {
+  sid: null,
+  lang: "en",
+  rec: null,
+  isRecording: false,
+  userWantsRecording: false,
+  accumulatedText: "",
+  interimText: "",
+  srv: {},
+  done: false,
+  audio: null,
+  audioCtx: null,
+  analyser: null,
+  micStream: null,
+  animId: null
+};
+
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const T = k => L[S.lang][k];
+const T = k => (L[S.lang] && L[S.lang][k]) || L.en[k];
 
 async function api(path, opts){
   const r = await fetch(path, opts);
   const j = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
-  if(!r.ok) throw Object.assign(new Error(j?.error || r.statusText), {status:r.status});
+  if (!r.ok) throw Object.assign(new Error(j?.error || r.statusText), { status: r.status });
   return j ?? r;
 }
-const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+
+const post = (p, body) => api(p, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body || {})
+});
 
 function addMsg(who, text){
-  const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
-  $("chat").appendChild(d); d.scrollIntoView({block:"end", behavior:"smooth"});
-}
-function warn(t){ $("warn").hidden = !t; $("warn").textContent = t || ""; }
-function labels(){
-  $("miclabel").textContent = S.listening ? T("listening") : T("tap");
-  $("toggleType").textContent = "⌨️ " + T("type"); $("send").textContent = T("send");
-  $("dl").textContent = "⬇️ " + T("dl"); $("restart").textContent = "🔄 " + T("restart");
-  $("autolabel").textContent = T("auto"); $("sub").textContent = T("sub");
-  document.documentElement.lang = S.lang; $("mic").classList.toggle("on", S.listening);
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  $("chat").appendChild(d);
+  d.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 
-/* ---------- speaking (bot -> user) ---------- */
+function warn(t){
+  $("warn").hidden = !t;
+  $("warn").textContent = t || "";
+}
+
+function labels(){
+  $("sub").textContent = T("sub");
+  $("toggleType").textContent = "⌨️ " + T("type");
+  $("send").textContent = T("send");
+  $("dl").textContent = "⬇️ " + T("dl");
+  $("restart").textContent = "🔄 " + T("restart");
+  document.documentElement.lang = S.lang;
+
+  if (S.isRecording) {
+    $("wisprPill").classList.add("recording");
+    $("pillIcon").textContent = "⏹️";
+    $("pillTitle").textContent = T("tapSend");
+    $("pillSub").textContent = T("listening");
+  } else {
+    $("wisprPill").classList.remove("recording");
+    $("pillIcon").textContent = "🎤";
+    $("pillTitle").textContent = T("tap");
+    $("pillSub").textContent = T("auto");
+  }
+}
+
+/* ---------- Text to Speech (bot -> user) ---------- */
 function speakable(t){ return t.replace(/\n- /g, ". ").replace(/\n+/g, ". "); }
+
 async function speak(text){
   stopSpeech();
   const t = speakable(text);
-  if(S.srv.bhashini === "configured"){
-    try{
-      const r = await fetch(`/api/session/${S.sid}/speak`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:t})});
-      if(r.ok){ const url = URL.createObjectURL(await r.blob()); S.audio = new Audio(url);
-        await new Promise(res => { S.audio.onended = S.audio.onerror = res; S.audio.play().catch(res); }); return; }
-    }catch(e){}
+  if (S.srv.bhashini === "configured") {
+    try {
+      const r = await fetch(`/api/session/${S.sid}/speak`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: t })
+      });
+      if (r.ok) {
+        const url = URL.createObjectURL(await r.blob());
+        S.audio = new Audio(url);
+        await new Promise(res => {
+          S.audio.onended = S.audio.onerror = res;
+          S.audio.play().catch(res);
+        });
+        return;
+      }
+    } catch(e) {}
   }
-  if(!("speechSynthesis" in window)) return;
+
+  if (!("speechSynthesis" in window)) return;
   const code = T("rec");
   const voices = speechSynthesis.getVoices();
-  if(voices.length && !voices.some(v => v.lang.replace("_","-").toLowerCase().startsWith(code.slice(0,2).toLowerCase()))){ warn(T("novoice")); return; }
-  await new Promise(res => { const u = new SpeechSynthesisUtterance(t); u.lang = code; u.rate = 0.95;
-    u.onend = u.onerror = res; speechSynthesis.speak(u); setTimeout(res, 60000); });
+  if (voices.length && !voices.some(v => v.lang.replace("_","-").toLowerCase().startsWith(code.slice(0, 2).toLowerCase()))) {
+    warn(T("novoice"));
+    return;
+  }
+  await new Promise(res => {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = code;
+    u.rate = 0.95;
+    u.onend = u.onerror = res;
+    speechSynthesis.speak(u);
+    setTimeout(res, 60000);
+  });
 }
-function stopSpeech(){ try{speechSynthesis.cancel()}catch(e){} if(S.audio){S.audio.pause(); S.audio=null;} }
 
-/* ---------- conversation ---------- */
+function stopSpeech(){
+  try { speechSynthesis.cancel(); } catch(e) {}
+  if (S.audio) { S.audio.pause(); S.audio = null; }
+}
+
+/* ---------- Conversation Flow ---------- */
 async function botSay(res){
   addMsg("bot", res.reply);
   S.done = res.state === "done";
   $("dl").hidden = !S.done;
-  if(res.needs_human) warn(res.reply.split("\n").pop());
+  if (res.needs_human) warn(res.reply.split("\n").pop());
   await speak(res.reply);
-  if(!S.done && $("auto").checked && !S.listening) listen();
 }
+
 async function sendText(text){
-  text = (text||"").trim(); if(!text) return;
-  addMsg("me", text); $("live").textContent = "";
-  try{ await botSay(await post(`/api/session/${S.sid}/message`, {text})); }
-  catch(e){ warn(e.message); }
+  text = (text || "").trim();
+  if (!text) return;
+  addMsg("me", text);
+  updateLivePreview("");
+  try {
+    const reply = await post(`/api/session/${S.sid}/message`, { text });
+    await botSay(reply);
+  } catch(e) {
+    warn(e.message);
+  }
 }
+
 async function begin(lang){
-  S.lang = lang; labels();
-  try{ const res = await post("/api/session", {lang}); S.sid = res.session_id;
-    $("pick").hidden = true; $("talk").hidden = false; labels(); await botSay(res); }
-  catch(e){ warn(e.message); }
+  S.lang = lang;
+  labels();
+  try {
+    const res = await post("/api/session", { lang });
+    S.sid = res.session_id;
+    $("pick").hidden = true;
+    $("talk").hidden = false;
+    $("dock").hidden = false;
+    labels();
+    await botSay(res);
+  } catch(e) {
+    warn(e.message);
+  }
 }
 
-/* ---------- listening (user -> bot) ---------- */
-function showTyped(on){ $("typed").hidden = !on; if(on) $("txt").focus(); }
-function listen(){
-  warn(""); stopSpeech();
-  if(S.listening){ stopListen(); return; }
-  if(SR) return listenBrowser();
-  if(S.srv.bhashini === "configured" && navigator.mediaDevices && window.MediaRecorder) return listenRecorder();
-  warn(T("nosr")); showTyped(true);
+/* ---------- Wispr Flow Microphone & Speech Handling ---------- */
+function updateLivePreview(text){
+  const el = $("live");
+  if (!text || !text.trim()) {
+    el.textContent = "";
+    el.classList.add("empty");
+  } else {
+    el.textContent = text;
+    el.classList.remove("empty");
+  }
 }
-function stopListen(){ try{S.rec && S.rec.stop()}catch(e){} try{S.mr && S.mr.state !== "inactive" && S.mr.stop()}catch(e){} }
 
-function listenBrowser(){
-  const rec = new SR(); S.rec = rec; rec.lang = T("rec"); rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
-  let finalText = "";
-  rec.onstart = () => { S.listening = true; labels(); };
-  rec.onresult = e => { let interim = "";
-    for(const r of e.results){ if(r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
-    $("live").textContent = finalText + interim; };
-  rec.onerror = e => {
-    if(e.error === "no-speech") { warn(T("nohear")); showTyped(true); }
-    else if(e.error === "not-allowed" || e.error === "service-not-allowed") { warn(T("blocked")); showTyped(true); }
-    else { warn(T("nosr")); showTyped(true); }
+function initSpeechRecognition(){
+  if (!SR) return null;
+  const rec = new SR();
+  rec.lang = T("rec");
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+
+  rec.onstart = () => {
+    S.isRecording = true;
+    labels();
   };
-  rec.onend = () => { S.listening = false; labels(); if(finalText.trim()) sendText(finalText); };
-  try{ rec.start(); }catch(e){ showTyped(true); }
+
+  rec.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; ++i) {
+      const trans = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        S.accumulatedText += (S.accumulatedText ? " " : "") + trans.trim();
+      } else {
+        interim += trans;
+      }
+    }
+    S.interimText = interim;
+    const combined = (S.accumulatedText + (interim ? " " + interim : "")).trim();
+    updateLivePreview(combined);
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === "no-speech") {
+      // Don't auto-stop in continuous mode; keep listening
+    } else if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      warn(T("blocked"));
+      stopRecordingSession(false);
+      showTyped(true);
+    } else {
+      warn(T("nosr") + " (" + e.error + ")");
+    }
+  };
+
+  rec.onend = () => {
+    // If the user didn't explicitly tap to stop, seamlessly restart
+    if (S.userWantsRecording) {
+      try {
+        rec.start();
+      } catch (err) {
+        // Fallback retry
+        setTimeout(() => {
+          if (S.userWantsRecording) {
+            try { rec.start(); } catch(e2) {}
+          }
+        }, 200);
+      }
+    } else {
+      S.isRecording = false;
+      labels();
+    }
+  };
+
+  return rec;
 }
 
-async function listenRecorder(){       // Bhashini ASR path (needs server key)
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    const chunks = []; const mr = new MediaRecorder(stream); S.mr = mr;
-    mr.ondataavailable = e => chunks.push(e.data);
-    mr.onstart = () => { S.listening = true; labels(); setTimeout(() => mr.state !== "inactive" && mr.stop(), 12000); };
-    mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); S.listening = false; labels();
-      try{ const wav = await toWav16k(new Blob(chunks));
-        $("live").textContent = "…";
-        const res = await api(`/api/session/${S.sid}/audio`, {method:"POST", headers:{"Content-Type":"audio/wav"}, body:wav});
-        addMsg("me", res.heard); $("live").textContent = ""; await botSay(res);
-      }catch(e){ $("live").textContent = ""; warn(e.message); showTyped(true); } };
-    mr.start();
-  }catch(e){ warn(T("blocked")); showTyped(true); }
-}
-async function toWav16k(blob){
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
-  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
-  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
-  const pcm = (await off.startRendering()).getChannelData(0);
-  const out = new DataView(new ArrayBuffer(44 + pcm.length * 2)); const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
-  w(0,"RIFF"); out.setUint32(4, 36 + pcm.length*2, true); w(8,"WAVEfmt "); out.setUint32(16,16,true); out.setUint16(20,1,true); out.setUint16(22,1,true);
-  out.setUint32(24,16000,true); out.setUint32(28,32000,true); out.setUint16(32,2,true); out.setUint16(34,16,true); w(36,"data"); out.setUint32(40, pcm.length*2, true);
-  pcm.forEach((v, i) => out.setInt16(44 + i*2, Math.max(-1, Math.min(1, v)) * 32767, true));
-  return new Blob([out], {type:"audio/wav"});
+/* AudioContext Real Waveform Visualizer */
+async function startWaveformVisualizer(){
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("wisprPill").classList.add("css-anim");
+      return;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    S.micStream = stream;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    S.audioCtx = ctx;
+    const source = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 64;
+    analyser.smoothingTimeConstant = 0.6;
+    source.connect(analyser);
+    S.analyser = analyser;
+
+    const bars = document.querySelectorAll(".wave-bar");
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    function render(){
+      if (!S.isRecording) return;
+      analyser.getByteFrequencyData(dataArray);
+
+      // Distribute frequency samples across the 5 bars
+      const indices = [1, 3, 5, 8, 12];
+      bars.forEach((bar, i) => {
+        const val = dataArray[indices[i]] || 0;
+        const height = Math.max(5, Math.min(28, (val / 255) * 32));
+        bar.style.height = `${height}px`;
+      });
+
+      S.animId = requestAnimationFrame(render);
+    }
+    render();
+  } catch(e) {
+    // If browser doesn't allow simultaneous mic streams or user denied, fallback to CSS animation
+    $("wisprPill").classList.add("css-anim");
+  }
 }
 
-/* ---------- wiring ---------- */
-document.querySelectorAll("#pick button").forEach(b => b.onclick = () => begin(b.dataset.l));
-$("mic").onclick = listen;
-$("toggleType").onclick = () => showTyped($("typed").hidden);
-$("typed").onsubmit = e => { e.preventDefault(); const v = $("txt").value; $("txt").value = ""; sendText(v); };
-$("dl").onclick = () => { location.href = `/api/session/${S.sid}/draft.pdf`; };
-$("restart").onclick = async () => {
-  stopListen(); stopSpeech();
-  try{ await fetch(`/api/session/${S.sid}`, {method:"DELETE"}); }catch(e){}
-  S.sid = null; $("chat").innerHTML = ""; $("live").textContent = ""; warn(""); $("dl").hidden = true;
-  $("talk").hidden = true; $("pick").hidden = false; $("sub").textContent = L.en.sub;
+function stopWaveformVisualizer(){
+  if (S.animId) { cancelAnimationFrame(S.animId); S.animId = null; }
+  if (S.micStream) {
+    S.micStream.getTracks().forEach(t => t.stop());
+    S.micStream = null;
+  }
+  if (S.audioCtx) {
+    try { S.audioCtx.close(); } catch(e) {}
+    S.audioCtx = null;
+  }
+  $("wisprPill").classList.remove("css-anim");
+  document.querySelectorAll(".wave-bar").forEach(b => b.style.height = "6px");
+}
+
+/* Tap to Start / Tap to Stop Controller */
+function togglePillRecording(){
+  warn("");
+  stopSpeech();
+
+  if (S.userWantsRecording) {
+    // User tapped to finish recording & send
+    stopRecordingSession(true);
+  } else {
+    // User tapped to start speaking
+    startRecordingSession();
+  }
+}
+
+function startRecordingSession(){
+  S.userWantsRecording = true;
+  S.accumulatedText = "";
+  S.interimText = "";
+  updateLivePreview("");
+
+  if (!SR) {
+    warn(T("nosr"));
+    showTyped(true);
+    S.userWantsRecording = false;
+    return;
+  }
+
+  if (!S.rec) {
+    S.rec = initSpeechRecognition();
+  } else {
+    S.rec.lang = T("rec");
+  }
+
+  try {
+    S.rec.start();
+  } catch(e) {
+    // Might already be active
+  }
+
+  S.isRecording = true;
+  labels();
+  startWaveformVisualizer();
+}
+
+function stopRecordingSession(shouldSend){
+  S.userWantsRecording = false;
+  S.isRecording = false;
+  labels();
+  stopWaveformVisualizer();
+
+  if (S.rec) {
+    try { S.rec.stop(); } catch(e) {}
+  }
+
+  const finalMessage = (S.accumulatedText + (S.interimText ? " " + S.interimText : "")).trim();
+  updateLivePreview("");
+
+  if (shouldSend) {
+    if (finalMessage) {
+      sendText(finalMessage);
+    } else {
+      warn(T("nohear"));
+    }
+  }
+}
+
+function showTyped(on){
+  $("typed").hidden = !on;
+  if (on) $("txt").focus();
+}
+
+/* ---------- Event Wiring ---------- */
+document.querySelectorAll("#pick button").forEach(b => {
+  b.onclick = () => begin(b.dataset.l);
+});
+
+$("wisprPill").onclick = togglePillRecording;
+$("wisprPill").onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    togglePillRecording();
+  }
 };
-if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+$("toggleType").onclick = () => showTyped($("typed").hidden);
+
+$("typed").onsubmit = (e) => {
+  e.preventDefault();
+  const v = $("txt").value;
+  $("txt").value = "";
+  sendText(v);
+};
+
+$("dl").onclick = () => {
+  location.href = `/api/session/${S.sid}/draft.pdf`;
+};
+
+$("restart").onclick = async () => {
+  stopRecordingSession(false);
+  stopSpeech();
+  try {
+    await fetch(`/api/session/${S.sid}`, { method: "DELETE" });
+  } catch(e) {}
+  S.sid = null;
+  $("chat").innerHTML = "";
+  updateLivePreview("");
+  warn("");
+  $("dl").hidden = true;
+  $("talk").hidden = true;
+  $("dock").hidden = true;
+  $("pick").hidden = false;
+  $("sub").textContent = L.en.sub;
+};
+
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 (async function init(){
-  const ul = $("status"); const li = (k, v) => { const e = document.createElement("li"); e.innerHTML = `<span class="k"></span>: <span class="v"></span>`;
-    e.firstChild.textContent = k; e.lastChild.textContent = v; ul.appendChild(e); };
-  li("Browser speech input", SR ? "available" : "not supported in this browser (typed input still works)");
+  const ul = $("status");
+  const li = (k, v) => {
+    const e = document.createElement("li");
+    e.innerHTML = `<strong>${k}</strong>: <span>${v}</span>`;
+    ul.appendChild(e);
+  };
+  li("Browser speech input", SR ? "available (continuous Web Speech API)" : "not supported in this browser");
   li("Browser spoken replies", ("speechSynthesis" in window) ? "available" : "not supported");
-  try{ S.srv = await api("/api/status");
-    li("Bhashini speech (optional)", S.srv.bhashini); li("LLM understanding (optional)", S.srv.llm);
+  try {
+    S.srv = await api("/api/status");
+    li("Bhashini speech (optional)", S.srv.bhashini);
+    li("LLM understanding (optional)", S.srv.llm);
     li("Sessions", "in memory only, deleted after " + S.srv.session_ttl_minutes + " min or on 'Start over'");
-  }catch(e){ li("Server", "unreachable"); }
+  } catch(e) {
+    li("Server", "unreachable");
+  }
 })();
 </script>
 </body>

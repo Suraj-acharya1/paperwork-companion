@@ -12,16 +12,51 @@ def normalize_digits(s: str) -> str:
         s = s.translate(m)
     return s
 
-YES = {"yes", "yeah", "yep", "y", "ok", "okay", "correct", "right", "sure", "have", "haan", "ha", "han", "ji",
-       "हाँ", "हां", "हा", "जी", "सही", "ठीक", "है", "ಹೌದು", "ಹೌದ", "ಸರಿ", "ಇದೆ", "అవును", "ఔను", "సరే", "సరైనది", "ఉంది", "ఉన్నది", "అవునండి"}
-NO = {"no", "nope", "n", "not", "nahi", "nahin", "na", "illa", "kaadu", "ledu",
-      "नहीं", "नही", "ना", "गलत", "नहि", "ಇಲ್ಲ", "ಇಲ್ಲಾ", "ತಪ್ಪು", "కాదు", "లేదు", "తప్పు", "కాదండి", "లేదండి"}
+_PUNCT_RE = re.compile(r"[\.,!\?;:\।\-_'\"`\(\)\[\]\{\}]")
+
+def normalize_text(s: str) -> str:
+    s = normalize_digits((s or "").lower())
+    s = _PUNCT_RE.sub(" ", s)
+    return " ".join(s.split())
+
+YES_WORDS = {
+    "yes", "yeah", "yep", "y", "ok", "okay", "correct", "right", "good", "sure", "have", "haan", "ha", "han", "ji",
+    "confirm", "fine", "proceed",
+    "हाँ", "हां", "हा", "जी", "सही", "ठीक", "है",
+    "ಹೌದು", "ಹೌದ", "ಸರಿ", "ಇದೆ", "ಸರಿಯಾಗಿದೆ",
+    "అవును", "ఔను", "సరే", "సరైనది", "ఉంది", "ఉన్నది", "అవునండి", "సరిగ్గా"
+}
+
+YES_PHRASES = [
+    "all good", "looks good", "everything is good", "everything is correct", "all correct",
+    "it is good", "it is correct", "sounds good",
+    "सही है", "सब सही है", "सब ठीक है", "ठीक है",
+    "ಸರಿಯಾಗಿದೆ", "ಎಲ್ಲವೂ ಸರಿ", "ಎಲ್ಲ ಸರಿಯಾಗಿದೆ",
+    "సరిగ్గా ఉంది", "అంతా బాగుంది", "అంతా సరిగ్గా ఉంది"
+]
+
+NO_WORDS = {
+    "no", "nope", "n", "not", "nahi", "nahin", "na", "illa", "kaadu", "ledu",
+    "नहीं", "नही", "ना", "गलत", "नहि",
+    "ಇಲ್ಲ", "ಇಲ್ಲಾ", "ತಪ್ಪು",
+    "కాదు", "లేదు", "తప్పు", "కాదండి", "లేదండి"
+}
+
+NO_PHRASES = [
+    "not correct", "not right", "not good", "something is wrong",
+    "सही नहीं है", "गलत है",
+    "ಸರಿಯಿಲ್ಲ", "ತಪ್ಪಾಗಿದೆ",
+    "సరిగ్గా లేదు", "తప్పుగా ఉంది"
+]
+
+YES = YES_WORDS
+NO = NO_WORDS
 
 MALE = {"male", "man", "m", "boy", "purush", "पुरुष", "मर्द", "आदमी", "पुरुषर", "ಪುರುಷ", "ಗಂಡು", "ಗಂಡಸು", "పురుషుడు", "మగ", "మగవాడు", "పురుష"}
 FEMALE = {"female", "woman", "f", "girl", "mahila", "स्त्री", "महिला", "औरत", "लड़की", "ಮಹಿಳೆ", "ಹೆಣ್ಣು", "ಸ್ತ್ರೀ", "స్త్రీ", "ఆడ", "మహిళ", "ఆడది"}
 
-LAKH = ("lakh", "lakhs", "lac", "लाख", "ಲಕ್ಷ", "లక్ష", "లక్షలు")
-THOUSAND = ("thousand", "k", "हज़ार", "हजार", "ಸಾವಿರ", "వేల", "వెయ్యి", "వేయి", "వేలు")
+LAKH = ("lakh", "lakhs", "lac", "लाख", "ಲಕ್ಷ", "లక్ష", "లಕ್ಷలు")
+THOUSAND = ("thousand", "k", "हज़ार", "हजार", "ಸಾವಿರ", "ವೇಲ", "వెయ్యి", "వేయి", "వేలు")
 CRORE = ("crore", "करोड़", "ಕೋಟಿ", "కోటి")
 
 EN_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
@@ -29,12 +64,21 @@ EN_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six"
           "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
 
 def _tokens(text):
-    return re.findall(r"[\w\u0900-\u097F\u0C80-\u0CFF\u0C00-\u0C7F\.]+", normalize_digits(text.lower()))
+    clean = normalize_text(text)
+    return re.findall(r"[\w\u0900-\u097F\u0C80-\u0CFF\u0C00-\u0C7F]+", clean)
 
 def parse_bool(text):
+    cleaned = normalize_text(text)
+    phrase_y = any(p in cleaned for p in YES_PHRASES)
+    phrase_n = any(p in cleaned for p in NO_PHRASES)
+    if phrase_y and not phrase_n:
+        return True
+    if phrase_n and not phrase_y:
+        return False
+
     toks = _tokens(text)
-    y = any(t in YES for t in toks)
-    n = any(t in NO for t in toks)
+    y = any(t in YES_WORDS for t in toks)
+    n = any(t in NO_WORDS for t in toks)
     if y and not n: return True
     if n and not y: return False
     return None
@@ -71,7 +115,7 @@ def parse_int(text, lo=None, hi=None):
     if hi is not None and val > hi: return None
     return val
 
-_FILLER = re.compile(r"^(my name is|name is|i am|i'm|this is|मेरा नाम|नाम|मेरी पेरु|ನನ್ನ ಹೆಸರು|ನನ್ನ ಹೆಸರೇ|నా పేరు)\s+", re.I)
+_FILLER = re.compile(r"^(my name is|name is|i am|i'm|this is|मेरा नाम|नाम|मेरी पेरु|ನನ್ನ ಹೆಸರು|ನನ್ನ ಹೆಸರೇ|ನಾ పేరు)\s+", re.I)
 _TAIL = re.compile(r"\s+(है|हूँ|हूं|ಆಗಿದೆ|ಅಂತ|ಎಂದು|అండి|అని|అంటారు|is|hai|ante)$", re.I)
 
 def parse_text(text):

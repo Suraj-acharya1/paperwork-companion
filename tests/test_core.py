@@ -21,6 +21,15 @@ class Extraction(unittest.TestCase):
         self.assertTrue(parse_bool("అవును")); self.assertIsNone(parse_bool("maybe"))
         self.assertEqual(parse_choice("मैं महिला हूँ", ["male", "female"]), "female")
         self.assertEqual(parse_text("my name is Lakshmi Devi"), "Lakshmi Devi")
+    def test_confirmation_normalization(self):
+        self.assertTrue(parse_bool("Yes."))
+        self.assertTrue(parse_bool("Everything is good."))
+        self.assertTrue(parse_bool("All good!"))
+        self.assertTrue(parse_bool("Looks good, proceed."))
+        self.assertTrue(parse_bool("Everything is correct."))
+        self.assertTrue(parse_bool("सही है।"))
+        self.assertTrue(parse_bool("ಸರಿಯಾಗಿದೆ."))
+        self.assertTrue(parse_bool("సరిగ్గా ఉంది."))
 
 def run(dm, lang, utterances):
     s, _ = dm.start(lang); out = None
@@ -32,6 +41,12 @@ class Flows(unittest.TestCase):
     def test_pension_eligible_english(self):
         s, out = run(self.dm, "en", ["I want old age pension", "Lakshmi Devi", "68", "female", "40000", "yes", "Ballari", "yes"])
         self.assertEqual(s.state, "done"); self.assertTrue(s.result["eligible"]); self.assertIn("NOT been submitted", out)
+    def test_confirmation_with_trailing_period(self):
+        s, out = run(self.dm, "en", ["I want old age pension", "Lakshmi Devi", "68", "female", "40000", "yes", "Ballari", "Yes."])
+        self.assertEqual(s.state, "done"); self.assertTrue(s.result["eligible"])
+    def test_confirmation_with_natural_phrase(self):
+        s, out = run(self.dm, "en", ["I want old age pension", "Lakshmi Devi", "68", "female", "40000", "yes", "Ballari", "Everything is good."])
+        self.assertEqual(s.state, "done"); self.assertTrue(s.result["eligible"])
     def test_pension_too_young_hindi(self):
         s, out = run(self.dm, "hi", ["मुझे पेंशन चाहिए", "राम कुमार", "५५", "पुरुष", "30000", "हाँ", "बेल्लारी", "हाँ"])
         self.assertFalse(s.result["eligible"]); self.assertIn("60", out)
@@ -39,7 +54,7 @@ class Flows(unittest.TestCase):
         s, out = run(self.dm, "kn", ["ಪಡಿತರ ಚೀಟಿ ಬೇಕು", "ಲಕ್ಷ್ಮಿ", "೪೫", "ಮಹಿಳೆ", "5", "೧ ಲಕ್ಷ", "ಬಳ್ಳಾರಿ", "ಇಲ್ಲ", "ಹೌದು"])
         self.assertEqual(s.answers["annual_income"], 100000); self.assertTrue(s.result["eligible"])
     def test_income_cert_telugu(self):
-        s, out = run(self.dm, "te", ["ఆదాయ ధృవీకరణ పత్రం కావాలి", "రాము", "30", "రైతు", "60 వేలు", "అనంతపురం", "స్కాలర్‌షిప్", "అవును"])
+        s, out = run(self.dm, "te", ["ఆదాయ ಧೃవీకరణ పత్రం కావాలి", "రాము", "30", "రైతు", "60 వేలు", "అనంతపురం", "స్కాలర్‌షిప్", "అవును"])
         self.assertEqual(s.state, "done"); self.assertEqual(s.answers["annual_income"], 60000)
     def test_correction(self):
         s, _ = run(self.dm, "en", ["pension", "Sita", "70", "female", "20000", "yes", "Ballari"])
