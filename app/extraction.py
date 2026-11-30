@@ -12,11 +12,14 @@ def normalize_digits(s: str) -> str:
         s = s.translate(m)
     return s
 
-_PUNCT_RE = re.compile(r"[\.,!\?;:\।\-_'\"`\(\)\[\]\{\}]")
+_PUNCT_RE = re.compile(r"[\.,!\?;:\।॥\-_'\"`\(\)\[\]\{\}]")
 
 def normalize_text(s: str) -> str:
     s = normalize_digits((s or "").lower())
+    # Preserve decimal points in numbers like 1.5, 2.5
+    s = re.sub(r"(?<=\d)\.(?=\d)", "@DECIMAL@", s)
     s = _PUNCT_RE.sub(" ", s)
+    s = s.replace("@DECIMAL@", ".")
     return " ".join(s.split())
 
 YES_WORDS = {
@@ -55,13 +58,82 @@ NO = NO_WORDS
 MALE = {"male", "man", "m", "boy", "purush", "पुरुष", "मर्द", "आदमी", "पुरुषर", "ಪುರುಷ", "ಗಂಡು", "ಗಂಡಸು", "పురుషుడు", "మగ", "మగవాడు", "పురుష"}
 FEMALE = {"female", "woman", "f", "girl", "mahila", "स्त्री", "महिला", "औरत", "लड़की", "ಮಹಿಳೆ", "ಹೆಣ್ಣು", "ಸ್ತ್ರೀ", "స్త్రీ", "ఆడ", "మహిళ", "ఆడది"}
 
-LAKH = ("lakh", "lakhs", "lac", "लाख", "ಲಕ್ಷ", "లక్ష", "లక్షలు")
+LAKH = ("lakh", "lakhs", "lac", "lacs", "लाख", "ಲಕ್ಷ", "ಲ್ಯಾಕ್", "లక్ష", "లక్షలు", "లాక్", "ల్యాక్")
 THOUSAND = ("thousand", "k", "हज़ार", "हजार", "ಸಾವಿರ", "ವೇಲ", "వెయ్యి", "వేయి", "వేలు")
-CRORE = ("crore", "करोड़", "ಕೋಟಿ", "కోటి")
+CRORE = ("crore", "crores", "करोड़", "ಕೋಟಿ", "కోటి", "కోట్లు")
+HUNDRED = ("hundred", "hundreds", "सौ", "ನೂರು", "ವಂದ", "నూరు")
 
-EN_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-          "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
-          "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
+# Complete multilingual dictionary for numbers in English, Telugu, Kannada, Hindi
+ALL_NUM_WORDS = {
+    # English cardinals & tens
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+
+    # Telugu: cardinals, tens, human counters, and transliterated English
+    "ఒకటి": 1, "ఒక": 1, "ఒక్క": 1, "ఒక్కరు": 1, "ఒకరు": 1, "వన్": 1,
+    "రెండు": 2, "ఇద్దరు": 2, "టూ": 2,
+    "మూడు": 3, "ముగ్గురు": 3, "త్రీ": 3,
+    "నాలుగు": 4, "నలుగురు": 4, "ఫోర్": 4,
+    "ఐదు": 5, "ఐదుగురు": 5, "ఫైవ్": 5,
+    "ఆరు": 6, "ఆరుగురు": 6, "సిక్స్": 6,
+    "ఏడు": 7, "ఏడుగురు": 7, "సెవెన్": 7,
+    "ఎనిమిది": 8, "ఎయిట్": 8,
+    "తొమ్మిది": 9, "నైన్": 9,
+    "పది": 10, "టెన్": 10,
+    "పదకొండు": 11, "పన్నెండు": 12, "పదమూడు": 13, "పద్నాలుగు": 14, "పదిహేను": 15,
+    "పదహారు": 16, "పదిహేడు": 17, "పద్దెనిమిది": 18, "పందొమ్మిది": 19,
+    "ఇరవై": 20, "ముప్పై": 30, "నలభై": 40, "యాభై": 50,
+    "అరవై": 60, "డెబ్బై": 70, "ఎనభై": 80, "తొంభై": 90,
+
+    # Kannada: cardinals, tens, human counters, and transliterated English
+    "ಒಂದು": 1, "ಒಬ್ಬರು": 1, "ಒಬ್ಬ": 1, "ಒನ್": 1,
+    "ಎರಡು": 2, "ಇಬ್ಬರು": 2, "ಇಬ್ಬ": 2, "ಟೂ": 2,
+    "ಮೂರು": 3, "ಮೂವರು": 3, "ತ್ರೀ": 3,
+    "ನಾಲ್ಕು": 4, "ನಾಲ್ವರು": 4, "ಫೋರ್": 4,
+    "ಐದು": 5, "ಐವರು": 5, "ಫೈವ್": 5,
+    "ಆರು": 6, "ಆರ್ವರು": 6, "ಸಿಕ್ಸ್": 6,
+    "ಏಳು": 7, "ಏಳ್ವರು": 7, "ಸೆವೆನ್": 7,
+    "ಎಂಟು": 8, "ಏಟ್": 8, "ಎಯಿಟ್": 8,
+    "ಒಂಬತ್ತು": 9, "ನೈನ್": 9,
+    "ಹತ್ತು": 10, "ಟೆನ್": 10,
+    "ಹನ್ನೊಂದು": 11, "ಹನ್ನೆರಡು": 12, "ಹದಿಮೂರು": 13, "ಹದಿನಾಲ್ಕು": 14, "ಹದಿನೈದು": 15,
+    "ಹದಿನಾರು": 16, "ಹದಿನೇಳು": 17, "ಹದಿನೆಂಟು": 18, "ಹತ್ತೊಂಬತ್ತು": 19,
+    "ಇಪ್ಪತ್ತು": 20, "ಮೂವತ್ತು": 30, "ನಲವತ್ತು": 40, "ಐವತ್ತು": 50,
+    "ಅರವತ್ತು": 60, "ಎಪ್ಪತ್ತು": 70, "ಎಂಬತ್ತು": 80, "ತೊಂಬತ್ತು": 90,
+
+    # Hindi: cardinals, tens, and transliterated English
+    "एक": 1, "वन": 1,
+    "दो": 2, "टू": 2,
+    "तीन": 3, "थ्री": 3,
+    "चार": 4, "फोर": 4,
+    "पांच": 5, "पाँच": 5, "फाइव": 5, "फ़ाइव": 5,
+    "छह": 6, "छे": 6, "छः": 6, "सिक्स": 6,
+    "सात": 7, "सेवन": 7,
+    "आठ": 8, "एट": 8,
+    "नौ": 9, "नाइन": 9,
+    "दस": 10, "टेन": 10,
+    "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15,
+    "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19,
+    "बीस": 20, "तीस": 30, "चालीस": 40, "पचास": 50,
+    "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
+}
+
+MULTIPLIERS = {
+    # Hundreds
+    "hundred": 100, "hundreds": 100, "सौ": 100, "ನೂರು": 100, "ವಂದ": 100, "నూరు": 100,
+    # Thousands
+    "thousand": 1000, "thousands": 1000, "k": 1000, "हज़ार": 1000, "हजार": 1000, "ಸಾವಿರ": 1000,
+    "వేయి": 1000, "వేలు": 1000, "వెయ్యి": 1000, "వేల": 1000,
+    # Lakhs
+    "lakh": 100000, "lakhs": 100000, "lac": 100000, "lacs": 100000,
+    "लाख": 100000, "ಲಕ್ಷ": 100000, "ಲ್ಯಾಕ್": 100000,
+    "లక్ష": 100000, "లక్షలు": 100000, "లాక్": 100000, "ల్యాక్": 100000,
+    # Crores
+    "crore": 10000000, "crores": 10000000,
+    "करोड़": 10000000, "ಕೋಟಿ": 10000000, "కోటి": 10000000, "కోట్లు": 10000000
+}
 
 # Common speech-to-text / ASR phonetic slips to normalize
 ASR_REPLACEMENTS = [
@@ -106,26 +178,51 @@ def parse_choice(text, choices):
         if toks & MALE: return "male"
     return None
 
+def _eval_num_tokens(tokens):
+    """Evaluate a sequence of number words and multipliers into an integer."""
+    total = 0
+    current = 0
+    found = False
+    for tok in tokens:
+        if tok in ALL_NUM_WORDS:
+            found = True
+            current += ALL_NUM_WORDS[tok]
+        elif tok in MULTIPLIERS:
+            found = True
+            mult = MULTIPLIERS[tok]
+            if current == 0:
+                current = 1
+            if mult >= 1000:
+                total += current * mult
+                current = 0
+            else:  # hundred
+                current = current * mult
+    total += current
+    return total if found else None
+
 def parse_int(text, lo=None, hi=None):
-    s = normalize_digits(text.lower()).replace(",", "")
-    m = re.search(r"(\d+(?:\.\d+)?)\s*([^\d\s]*)", s)
+    clean = normalize_text(text).replace(",", "")
+    if not clean:
+        return None
     val = None
+    # Check for digit expressions first: "4", "65", "1.5 lakh", "80 ಸಾವಿರ"
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([^\d\s]*)", clean)
     if m:
-        num = float(m.group(1)); unit = m.group(2)
-        tail = s[m.end(1):].strip()
-        word = unit or tail.split(" ")[0] if tail else ""
+        num = float(m.group(1))
+        unit = m.group(2)
+        tail = clean[m.end(1):].strip()
+        tail_toks = _tokens(tail)
         mult = 1
-        if any(word.startswith(w) for w in LAKH): mult = 100000
-        elif any(word.startswith(w) for w in CRORE): mult = 10000000
-        elif any(word.startswith(w) for w in THOUSAND): mult = 1000
+        for t in ([unit] if unit else []) + tail_toks:
+            if t in MULTIPLIERS:
+                mult = MULTIPLIERS[t]
+                break
         val = int(round(num * mult))
-    else:  # English number words, e.g. "sixty five"
-        total, found = 0, False
-        for tok in _tokens(s):
-            if tok in EN_NUM:
-                found = True
-                total = total * EN_NUM[tok] if tok == "hundred" and total else total + EN_NUM[tok]
-        val = total if found else None
+    else:
+        # Word-based numbers across English, Telugu, Kannada, Hindi
+        toks = _tokens(clean)
+        val = _eval_num_tokens(toks)
+
     if val is None: return None
     if lo is not None and val < lo: return None
     if hi is not None and val > hi: return None
@@ -200,7 +297,6 @@ def parse_occupation(text: str):
     for canonical, keywords in OCCUPATION_MAP:
         for kw in keywords:
             if kw in cleaned:
-                # Return the cleaned match or the canonical name
                 return canonical
     return None
 

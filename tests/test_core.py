@@ -11,11 +11,29 @@ class Extraction(unittest.TestCase):
         self.assertEqual(parse_int("ನನಗೆ ೬೫ ವರ್ಷ"), 65)
         self.assertEqual(parse_int("sixty five"), 65)
         self.assertEqual(parse_int("1.5 lakh"), 150000)
-        self.assertEqual(parse_int("दो लाख"), None)      # spoken Hindi number words: known gap (ASR usually emits digits)
+        self.assertEqual(parse_int("दो लाख"), 200000)
         self.assertEqual(parse_int("2 लाख"), 200000)
         self.assertEqual(parse_int("80 ಸಾವಿರ"), 80000)
         self.assertEqual(parse_int("50 వేలు"), 50000)
         self.assertEqual(parse_int("150", 0, 120), None)   # out of range -> re-ask
+    def test_regional_number_words(self):
+        # Telugu numbers, human counters, and transliterated English
+        self.assertEqual(parse_int("నాలుగు మంది."), 4)
+        self.assertEqual(parse_int("ఫోర్ మెంబర్."), 4)
+        self.assertEqual(parse_int("నాలుగు."), 4)
+        self.assertEqual(parse_int("రెండు లక్షలు"), 200000)
+        self.assertEqual(parse_int("ఇద్దరు సభ్యులు"), 2)
+
+        # Kannada numbers, human counters, and transliterated English
+        self.assertEqual(parse_int("ನಾಲ್ಕು ಜನ"), 4)
+        self.assertEqual(parse_int("ನಾಲ್ವರು"), 4)
+        self.assertEqual(parse_int("ಫೋರ್ ಮೆಂಬರ್"), 4)
+        self.assertEqual(parse_int("ಮೂರು ಸಾವಿರ"), 3000)
+
+        # Hindi numbers and transliterated English
+        self.assertEqual(parse_int("चार सदस्य"), 4)
+        self.assertEqual(parse_int("दो लाख"), 200000)
+        self.assertEqual(parse_int("फोर मेंबर्स"), 4)
     def test_bool_choice_text(self):
         self.assertTrue(parse_bool("हाँ जी")); self.assertFalse(parse_bool("ಇಲ್ಲ"))
         self.assertTrue(parse_bool("అవును")); self.assertIsNone(parse_bool("maybe"))

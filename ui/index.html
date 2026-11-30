@@ -49,8 +49,9 @@ body {
   flex-direction: column;
 }
 
+/* Clean Top Header: Title & Subtitle Only */
 header {
-  padding: 16px 20px 14px;
+  padding: 22px 20px 16px;
   text-align: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   background: rgba(9, 11, 16, 0.82);
@@ -61,16 +62,8 @@ header {
   z-index: 20;
 }
 
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 14px 20px;
-}
-
 h1 {
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
@@ -81,69 +74,11 @@ h1 {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
-/* 3D Dark-Glass Voice Persona Selector */
-.persona-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.persona-icon {
-  font-size: 0.95rem;
-  opacity: 0.85;
-}
-
-.persona-pill {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(14, 16, 21, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 
-    0 4px 14px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.persona-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 4px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.persona-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.persona-btn.active {
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.32) 0%, rgba(30, 36, 56, 0.65) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.55);
-  border-top: 1px solid rgba(165, 180, 252, 0.75);
-  color: #FFFFFF;
-  box-shadow: 
-    0 2px 8px rgba(99, 102, 241, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
 .sub {
   color: var(--text-muted);
-  font-size: 0.85rem;
-  margin: 8px 0 0;
+  font-size: 0.86rem;
+  margin: 6px auto 0;
+  max-width: 580px;
 }
 
 main {
@@ -159,7 +94,7 @@ main {
 /* 3D Glass Language Picker */
 #pick {
   margin: auto 0;
-  padding: 24px 8px 32px;
+  padding: 32px 8px;
   text-align: center;
 }
 
@@ -220,21 +155,6 @@ main {
 .lang-sub {
   font-size: 0.82rem;
   color: var(--text-dim);
-}
-
-.pick-persona-section {
-  margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.pick-persona-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.01em;
 }
 
 /* 3D Chat Container & Bubbles */
@@ -423,7 +343,7 @@ details li {
 }
 
 /* =========================================================
-   BOTTOM FLOATING DOCK & CAPSULE MICROPHONE CONTROL
+   BOTTOM FLOATING DOCK, PERSONA SELECTOR & WISPR FLOW MIC
    ========================================================= */
 .bottom-dock {
   position: fixed;
@@ -433,7 +353,7 @@ details li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   pointer-events: none;
   z-index: 50;
 }
@@ -467,7 +387,66 @@ details li {
   transform: translateY(8px);
 }
 
-/* --- Outer Capsule --- */
+/* Voice Persona Selector Pill (Located right above the mic pill, English only) */
+.bottom-persona-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bottom-persona-wrap[hidden] {
+  display: none !important;
+}
+
+.persona-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(14, 16, 21, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 
+    0 4px 14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.persona-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.persona-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.persona-btn.active {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.32) 0%, rgba(30, 36, 56, 0.65) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.55);
+  border-top: 1px solid rgba(165, 180, 252, 0.75);
+  color: #FFFFFF;
+  box-shadow: 
+    0 2px 8px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Pure Wispr Flow Capsule Mic --- */
 .capsule-mic {
   border-radius: 999px;
   background: var(--capsule-bg);
@@ -487,23 +466,23 @@ details li {
 }
 
 .capsule-mic.is-idle {
-  height: 42px;
+  height: 44px;
 }
 
 .capsule-mic.is-recording {
   height: 58px;
 }
 
-/* Idle State: Compact Pill */
+/* Pure Wispr Flow Idle Pill: Minimalist text-only centered button (no inner circle) */
 .capsule-idle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  height: 42px;
+  justify-content: center;
+  padding: 0 28px;
+  height: 44px;
   cursor: pointer;
   border-radius: 999px;
-  transition: all 0.18s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .capsule-idle:hover {
@@ -517,29 +496,13 @@ details li {
   transform: translateY(0);
 }
 
-.capsule-idle .mic-icon-circle {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-main);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.capsule-idle .mic-icon-circle svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
-
 .capsule-idle .idle-text {
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   letter-spacing: -0.01em;
   color: var(--text-main);
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* Active Recording State: 3-part layout [ ✕ | • • • • • • • • • • | ✓ ] */
@@ -651,23 +614,12 @@ details li {
 <body>
 
 <header>
-  <div class="header-inner">
-    <h1><span>📝</span> Paperwork Companion</h1>
-    <!-- Sleek 3D dark-glass voice persona selector pill -->
-    <div class="persona-control" id="headerPersonaControl">
-      <span class="persona-icon" aria-hidden="true">🎙️</span>
-      <div class="persona-pill" id="personaPill" role="radiogroup" aria-label="Voice Persona">
-        <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true" title="J.A.R.V.I.S. (Calm British Male AI)">J.A.R.V.I.S.</button>
-        <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false" title="F.R.I.D.A.Y. (Crisp Irish/British Female AI)">F.R.I.D.A.Y.</button>
-        <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false" title="Standard Voice">Standard</button>
-      </div>
-    </div>
-  </div>
+  <h1><span>📝</span> Paperwork Companion</h1>
   <p class="sub" id="sub">Speak in your language. We fill a draft form and tell you what to bring. Nothing is submitted.</p>
 </header>
 
 <main>
-  <!-- Step 1: Language Picker & Voice Persona Selection -->
+  <!-- Step 1: Language Picker -->
   <section id="pick">
     <p class="pick-label">Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ · భాష ఎంచుకోండి</p>
     <div class="langs">
@@ -687,15 +639,6 @@ details li {
         <span class="lang-name">English</span>
         <span class="lang-sub">English</span>
       </button>
-    </div>
-
-    <div class="pick-persona-section">
-      <span class="pick-persona-label">English Voice Persona</span>
-      <div class="persona-pill" id="pickPersonaPill" role="radiogroup" aria-label="Voice Persona">
-        <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true">J.A.R.V.I.S.</button>
-        <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false">F.R.I.D.A.Y.</button>
-        <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false">Standard</button>
-      </div>
     </div>
   </section>
 
@@ -729,17 +672,19 @@ details li {
 <div class="bottom-dock" id="dock" hidden>
   <div class="live-preview empty" id="live"></div>
 
+  <!-- Voice Persona Selector (Right above mic pill; automatically shown only when English is active) -->
+  <div class="bottom-persona-wrap" id="bottomPersonaWrap">
+    <div class="persona-pill" id="personaPill" role="radiogroup" aria-label="Voice Persona">
+      <button type="button" class="persona-btn active" data-p="jarvis" role="radio" aria-checked="true" title="J.A.R.V.I.S. (Calm British Male AI)">J.A.R.V.I.S.</button>
+      <button type="button" class="persona-btn" data-p="friday" role="radio" aria-checked="false" title="F.R.I.D.A.Y. (Crisp Irish/British Female AI)">F.R.I.D.A.Y.</button>
+      <button type="button" class="persona-btn" data-p="standard" role="radio" aria-checked="false" title="Standard Voice">Standard</button>
+    </div>
+  </div>
+
   <div class="capsule-mic is-idle" id="capsuleMic">
-    <!-- Compact Idle State Pill (42px height, 16px mic SVG, 0.88rem font) -->
+    <!-- Pure Wispr Flow Idle Floating Pill (Clean centered text only, no inner circle badge) -->
     <div class="capsule-idle" id="capsuleIdle" role="button" tabindex="0" aria-label="Tap to speak">
-      <div class="mic-icon-circle" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" x2="12" y1="19" y2="22"></line>
-        </svg>
-      </div>
-      <div class="idle-text" id="idleLabel">Tap to speak</div>
+      <span class="idle-text" id="idleLabel">Tap to speak</span>
     </div>
 
     <!-- Active recording 3-part layout: [ ✕ | • • • • • • • • • • | ✓ ] -->
@@ -895,6 +840,12 @@ function labels(){
   $("idleLabel").textContent = T("tap");
   document.documentElement.lang = S.lang;
 
+  // Show voice persona selector ONLY when English is active; automatically hide for te, kn, hi
+  const personaWrap = $("bottomPersonaWrap");
+  if (personaWrap) {
+    personaWrap.hidden = (S.lang !== "en");
+  }
+
   if (S.isRecording) {
     $("capsuleMic").classList.remove("is-idle");
     $("capsuleMic").classList.add("is-recording");
@@ -1024,7 +975,7 @@ async function speak(text){
       intro = "";
     }
   } else {
-    // Native regional languages: kn, te, hi
+    // Native regional languages: kn, te, hi (no English persona prefix)
     pitch = 1.0;
     rate = 0.95;
     intro = "";
